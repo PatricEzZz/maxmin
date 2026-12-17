@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Quadratic Explorer</title>
+<meta name="claude:search" content="An interactive inquiry tool for the graph of a quadratic function. Students switch between general form, vertex form and intercept form, drag the coefficients, see the three forms update together, show the vertex, axis of symmetry, intercepts and a triangle area, check whether a point lies on the graph, and follow inquiry prompts. Clean graph-paper look with high-contrast colours, built for iPad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm maths lab — tools first, questions beside them
+   IDEA: graph paper with three linked dials (general, vertex, intercept form)
+   PICTURE: the live graph, as large as the screen allows
+   COLOUR and TYPE: white paper, vermilion curve, strong blue axis, teal y-intercept, orange x-intercepts, green triangle; Nunito + Times for maths
+   LAYOUT: graph left, form tabs + features + prompts right; stacks in portrait */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0c1322);--panel:light-dark(#fff,#16213a);--ink:light-dark(#14213d,#e8eefc);--muted:light-dark(#5b6782,#9aa7c4);--paper:light-dark(#fff,#0f1a30);--grid:light-dark(#eef2f7,#1a2540);--grid2:light-dark(#d5dce8,#26355a);--line:light-dark(#d9e0ec,#2a3858);--curve:#e4572e;--axis:light-dark(#0a5bd6,#6aaeff);--teal:light-dark(#0f8a7e,#2fd1c0);--xint:light-dark(#c26f00,#ffb340);--tri:light-dark(#1d9a5b,#4ade80);--pt:light-dark(#b0127a,#ff7ad1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;min-height:44px;touch-action:manipulation;background:var(--bg);color:var(--ink);font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a516;outline-offset:2px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;font-size:.9em;margin:0 .12em}.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .25em 1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{display:grid;grid-template-columns:auto minmax(360px,500px);justify-content:center;gap:18px;padding:14px max(2vw,12px)}
+.left{width:min(calc(100dvh - 128px),calc(100vw - 420px));display:flex;flex-direction:column;gap:10px;position:sticky;top:14px;align-self:start}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top h1{font:800 22px Nunito;margin:0;flex:1}
+.zoom{display:flex;gap:6px}.zoom button{padding:0 12px;font-size:15px;border:2px solid transparent}.zoom button[aria-pressed=true]{border-color:var(--ink);background:var(--panel)}
+.eq{background:var(--panel);border-radius:14px;padding:4px 16px;text-align:center;font:32px 'Times New Roman',serif;white-space:nowrap;overflow-x:auto;box-shadow:0 2px 0 var(--line)}
+.fig{position:relative;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--paper);box-shadow:0 2px 0 var(--line);touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.side{display:flex;flex-direction:column;gap:12px;align-self:start}
+.card{background:var(--panel);border-radius:16px;padding:14px 16px;box-shadow:0 2px 0 var(--line)}
+.card h2{font:800 14px Nunito;color:var(--muted);margin:0 0 8px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.tabs button{font-size:14px;line-height:1.2;padding:4px 6px;border:2px solid transparent}.tabs button small{display:block;font:italic 15px 'Times New Roman',serif;font-weight:400}
+.tabs button[aria-pressed=true]{border-color:var(--ink);background:var(--panel)}.tabs button:disabled{opacity:.4}
+.sl{display:grid;grid-template-columns:28px 44px minmax(0,1fr) 44px 64px;align-items:center;gap:6px;margin:4px 0}
+.sl .nm{font:italic 700 28px 'Times New Roman',serif;text-align:center}.sl button{font-size:24px}
+.sl input[type=number]{width:100%;font:800 18px Nunito;text-align:right;border:2px solid var(--line);border-radius:10px;padding:6px;background:var(--paper);color:var(--ink);min-height:44px}
+input[type=range]{width:100%;height:44px;accent-color:var(--curve)}
+.msg{color:#d2384a;font-weight:800;font-size:15px;min-height:1.2em}
+.forms{font:20px 'Times New Roman',serif;line-height:1.9}.forms span.l{font:800 13px Nunito;color:var(--muted);display:inline-block;width:70px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tg button{font-size:15px;text-align:left;padding:0 10px;display:flex;align-items:center;gap:8px;border:2px solid transparent}
+.tg button[aria-pressed=true]{border-color:var(--ink);background:var(--panel)}
+.tg i{width:22px;height:0;flex:none;border-top:4px solid}.tg i.d{width:13px;height:13px;border:0;border-radius:50%}
+.info{font-size:16px;line-height:1.85}.info b{font-family:'Times New Roman',serif;font-size:18px;font-weight:400}
+.pt{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pt input{width:76px;font:800 17px Nunito;border:2px solid var(--line);border-radius:10px;padding:6px;background:var(--paper);color:var(--ink);min-height:44px;text-align:center}
+.ptr{font-weight:800;margin-top:6px}
+.tasks details{border-top:1px solid var(--line);padding:6px 0}.tasks details:first-of-type{border-top:0}
+.tasks summary{font-weight:800;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.tasks p{margin:4px 0 8px;font-size:16px}.tasks button{font-size:14px;padding:0 14px;background:var(--ink);color:var(--panel)}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.left{width:min(100%,56vh);margin:0 auto;position:static}}
+</style>
+<main class="wrap">
+  <section class="left">
+    <div class="top"><h1>Quadratic Explorer</h1><div class="zoom" id="zoom"><button data-r="10" aria-pressed="true">−10 to 10</button><button data-r="20" aria-pressed="false">−20 to 20</button></div></div>
+    <div class="eq" id="eq"></div>
+    <div class="fig"><canvas id="cv"></canvas></div>
+  </section>
+  <section class="side">
+    <div class="card"><h2>選擇一種 form，然後改變它</h2>
+      <div class="tabs" id="tabs"><button data-f="g">General<small>ax² + bx + c</small></button><button data-f="v">Vertex<small>a(x − h)² + k</small></button><button data-f="i">Intercept<small>a(x − p)(x − q)</small></button></div>
+      <div id="sliders"></div><div class="msg" id="msg"></div>
+      <div class="forms" id="forms"></div>
+      <div class="pt" style="margin-top:6px"><button id="trail" aria-pressed="false" style="flex:1">追蹤 vertex：關</button><button id="reset" style="flex:1">重設</button></div>
+    </div>
+    <div class="card"><h2>在圖上顯示</h2><div class="tg" id="tg"></div><div class="info" id="info" style="margin-top:8px"></div></div>
+    <div class="card"><h2>Point checker: Is this point on the graph?</h2>
+      <div class="pt">( <input id="px" inputmode="decimal" value="3" aria-label="x-coordinate"> , <input id="py" inputmode="decimal" value="1" aria-label="y-coordinate"> ) <button id="pon" aria-pressed="false">顯示這一點</button></div>
+      <div class="ptr" id="ptr"></div></div>
+    <div class="card tasks"><h2>試試看</h2><div id="tasks"></div></div>
+  </section>
+</main>
+<span id="probe" style="display:none"></span>
+<script>
+{
+const $=id=>document.getElementById(id);
+const FR=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const f=v=>{let r=Math.round(v*100)/100;if(Object.is(r,-0))r=0;return(r<0?'−':'')+Math.abs(r)};
+const eqv=(a,b)=>Math.abs(a-b)<1e-9;
+let R=10,FORM='g',TRAIL=false,TR=[],PT=false;
+const S={a:1,b:-2,c:-3};
+const SH={v:true,ax:false,y:false,x:false,t:false};
+const RNG={a:[-5,5,.1],b:[-20,20,.5],c:[-20,20,.5],h:[-15,15,.5],k:[-20,20,.5],p:[-15,15,.5],q:[-15,15,.5]};
+const KEYS={g:['a','b','c'],v:['a','h','k'],i:['a','p','q']};
+const TG=[['v','Vertex','d','var(--curve)'],['ax','Axis of symmetry','','var(--axis)'],['y','y-intercept','d','var(--teal)'],['x','x-intercepts','d','var(--xint)'],['t','Triangle O, y-int, vertex','','var(--tri)']];
+const vx=()=>-S.b/(2*S.a),vy=()=>S.c-S.b*S.b/(4*S.a),D=()=>S.b*S.b-4*S.a*S.c;
+const roots=()=>{if(eqv(S.a,0))return null;const d=D();if(d<-1e-9)return null;const r=Math.sqrt(Math.max(0,d));const p=(-S.b-r)/(2*S.a),q=(-S.b+r)/(2*S.a);return [Math.min(p,q),Math.max(p,q)]};
+const get=k=>{if(k==='a'||k==='b'||k==='c')return S[k];if(k==='h')return vx();if(k==='k')return vy();const r=roots();if(!r)return 0;return k==='p'?r[0]:r[1]};
+function setK(k,v){const[lo,hi,st]=RNG[k];v=Math.min(hi,Math.max(lo,Math.round(v/st)*st));v=Math.round(v*100)/100;$('msg').textContent='';
+ if(k==='a'&&FORM!=='g'&&eqv(v,0)){v=S.a>0?-0.1:0.1;}
+ if(FORM==='g')S[k]=v;
+ else if(FORM==='v'){let a=S.a,h=vx(),kk=vy();if(k==='a')a=v;if(k==='h')h=v;if(k==='k')kk=v;S.a=a;S.b=-2*a*h;S.c=a*h*h+kk}
+ else{const r=roots()||[0,0];let a=S.a,p=r[0],q=r[1];if(k==='a')a=v;if(k==='p')p=v;if(k==='q')q=v;S.a=a;S.b=-a*(p+q);S.c=a*p*q}
+ for(const z of'abc')S[z]=Math.round(S[z]*1e6)/1e6;
+ if(TRAIL&&!eqv(S.a,0)){TR.push([vx(),vy()]);if(TR.length>400)TR.shift()}
+ update()}
+function buildSliders(){$('sliders').innerHTML=KEYS[FORM].map(k=>`<div class="sl" data-k="${k}"><span class="nm">${k}</span><button data-d="-1" aria-label="decrease ${k}">−</button><input type="range" min="${RNG[k][0]}" max="${RNG[k][1]}" step="${RNG[k][2]}" aria-label="${k}"><button data-d="1" aria-label="increase ${k}">+</button><input type="number" step="${RNG[k][2]}" aria-label="${k} value"></div>`).join('');
+ document.querySelectorAll('.sl').forEach(r=>{const k=r.dataset.k;r.querySelector('input[type=range]').addEventListener('input',e=>setK(k,+e.target.value));
+  r.querySelector('input[type=number]').addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace('−','-'));if(!isNaN(v))setK(k,v)});
+  r.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setK(k,get(k)+(+b.dataset.d)*RNG[k][2])))})}
+function setForm(fm){if(fm==='i'&&!roots()){$('msg').textContent='No real x-intercepts (Δ < 0): this graph cannot be written in intercept form.';return}
+ if(fm!=='g'&&eqv(S.a,0))S.a=1;FORM=fm;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===fm));buildSliders();update()}
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>setForm(b.dataset.f)));
+$('tg').innerHTML=TG.map(([k,n,cl,col])=>`<button data-t="${k}" aria-pressed="${SH[k]}"><i class="${cl}" style="${cl?'background':'border-top-color'}:${col}${k==='ax'?';border-top-style:dashed':''}"></i>${n}</button>`).join('');
+document.querySelectorAll('#tg button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t;SH[k]=!SH[k];b.setAttribute('aria-pressed',SH[k]);update()}));
+document.querySelectorAll('#zoom button').forEach(b=>b.addEventListener('click',()=>{R=+b.dataset.r;document.querySelectorAll('#zoom button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
+$('trail').addEventListener('click',()=>{TRAIL=!TRAIL;TR=[];$('trail').setAttribute('aria-pressed',TRAIL);$('trail').textContent='追蹤 vertex：'+(TRAIL?'開':'關');draw()});
+$('reset').addEventListener('click',()=>{Object.assign(S,{a:1,b:-2,c:-3});TR=[];setForm('g')});
+$('pon').addEventListener('click',()=>{PT=!PT;$('pon').setAttribute('aria-pressed',PT);$('pon').textContent=PT?'隱藏這一點':'顯示這一點';update()});
+['px','py'].forEach(id=>$(id).addEventListener('input',update));
+
+function term(k,v,first){if(eqv(k,0))return'';const m=Math.abs(k),co=(eqv(m,1)&&v)?'':f(m);return(first?(k<0?'−':''):(k<0?' − ':' + '))+co+v}
+const X2='<i>x</i>²',XX='<i>x</i>';
+function gen(){let s='',first=true;for(const[k,v]of[[S.a,X2],[S.b,XX],[S.c,'']]){const t=term(k,v,first);if(t){s+=t;first=false}}return s||'0'}
+const coef=a=>eqv(a,1)?'':eqv(a,-1)?'−':f(a);
+const br=v=>eqv(v,0)?XX:`(${XX} ${v>0?'−':'+'} ${f(Math.abs(v))})`;
+function vtx(){if(eqv(S.a,0))return '—';const h=vx(),k=vy();let t=coef(S.a)+(eqv(h,0)?X2:br(h)+'²');if(!eqv(k,0))t+=(k>0?' + ':' − ')+f(Math.abs(k));return t}
+function itc(){const r=roots();if(!r||eqv(S.a,0))return '<span style="font:15px Nunito;color:var(--muted)">not possible: no real x-intercepts</span>';return coef(S.a)+(eqv(r[0],r[1])?br(r[0])+'²':br(r[0])+br(r[1]))}
+
+function update(){
+ document.querySelectorAll('.sl').forEach(r=>{const k=r.dataset.k,v=Math.round(get(k)*100)/100;r.querySelector('input[type=range]').value=v;const n=r.querySelector('input[type=number]');if(document.activeElement!==n)n.value=v});
+ $('tabs').querySelector('[data-f=i]').disabled=!roots();
+ const main={g:gen,v:vtx,i:itc}[FORM]();$('eq').innerHTML='<i>y</i> = '+main;
+ $('forms').innerHTML=`<div><span class="l">General</span><i>y</i> = ${gen()}</div><div><span class="l">Vertex</span><i>y</i> = ${vtx()}</div><div><span class="l">Intercept</span><i>y</i> = ${itc()}</div>`;
+ let h='';const a=S.a;
+ if(eqv(a,0))h='<div><strong>a = 0:</strong> a straight line, not a quadratic function.</div>';
+ else{const hx=vx(),k=vy(),r=roots();
+  h+=`<div>Opens <strong>${a>0?'upwards':'downwards'}</strong> · vertex is the <strong>${a>0?'minimum':'maximum'} point</strong></div>`;
+  if(SH.v)h+=`<div>Vertex <b>(${f(hx)}, ${f(k)})</b> · ${a>0?'minimum':'maximum'} value of y = <b>${f(k)}</b></div>`;
+  if(SH.ax){h+=`<div>Axis of symmetry: <b><i>x</i> = ${FR('−<i>b</i>','2<i>a</i>')} = ${FR(f(-S.b),f(2*a))} = ${f(hx)}</b>`;if(r&&!eqv(r[0],r[1]))h+=` · also <b><i>x</i> = ${FR(f(r[0])+' + '+(r[1]<0?'('+f(r[1])+')':f(r[1])),'2')}</b>`;h+='</div>'}
+  if(SH.y)h+=`<div>y-intercept: <b>(0, ${f(S.c)})</b></div>`;
+  if(SH.x)h+=`<div>Δ = ${f(D())} · ${r?(eqv(r[0],r[1])?`one x-intercept <b>${f(r[0])}</b>`:`x-intercepts <b>${f(r[0])}</b> and <b>${f(r[1])}</b>`):'no x-intercepts'}</div>`;
+  if(SH.t){const ar=Math.abs(S.c*hx)/2;h+=`<div>Triangle area = ${FR('1','2')} × base × height = ${FR('1','2')} × ${f(Math.abs(S.c))} × ${f(Math.abs(hx))} = <b>${f(ar)}</b></div>`}}
+ $('info').innerHTML=h;
+ const px=parseFloat(String($('px').value).replace('−','-')),py=parseFloat(String($('py').value).replace('−','-'));
+ if(isNaN(px)||isNaN(py))$('ptr').textContent='輸入一點的坐標。';
+ else{const yv=S.a*px*px+S.b*px+S.c;$('ptr').innerHTML=eqv(Math.round(yv*1e6)/1e6,py)?`✔ (${f(px)}, ${f(py)}) <span style="color:var(--tri)">is on the graph</span>.`:`✘ Not on the graph: when <i>x</i> = ${f(px)}, <i>y</i> = ${f(yv)}, not ${f(py)}.`}
+ draw()}
+
+function draw(){
+ const cv=$('cv'),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const d=devicePixelRatio||1;
+ if(cv.width!==Math.round(W*d)){cv.width=W*d;cv.height=H*d}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);
+ const pr=$('probe'),C=n=>{pr.style.color='var('+n+')';return getComputedStyle(pr).color};
+ const X=v=>(v+R)/(2*R)*W,Y=v=>H-(v+R)/(2*R)*H,stp=R>10?2:1,lb=R>10?4:2;
+ x.fillStyle=C('--paper');x.fillRect(0,0,W,H);
+ for(let i=-R;i<=R;i+=stp){x.strokeStyle=i%(stp*5)?C('--grid'):C('--grid2');x.lineWidth=1;x.beginPath();x.moveTo(X(i),0);x.lineTo(X(i),H);x.moveTo(0,Y(i));x.lineTo(W,Y(i));x.stroke()}
+ x.strokeStyle=C('--ink');x.lineWidth=1.6;x.beginPath();x.moveTo(X(0),0);x.lineTo(X(0),H);x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.stroke();
+ x.fillStyle=C('--muted');x.font='600 12px Nunito';x.textAlign='center';
+ for(let i=-R+lb;i<R;i+=lb)if(i){x.fillText(i,X(i),Y(0)+15);x.textAlign='right';x.fillText(i,X(0)-5,Y(i)+4);x.textAlign='center'}
+ x.font='italic 700 18px Times New Roman';x.fillStyle=C('--ink');x.fillText('x',W-10,Y(0)-8);x.fillText('y',X(0)+12,15);x.font='italic 700 15px Times New Roman';x.fillText('O',X(0)-9,Y(0)+15);
+ const {a:A,b:B,c:Cc}=S,LQ=[],AN=[];
+ const dot=(px,py,col,r=7)=>{AN.push([px,py]);x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.lineWidth=2.5;x.strokeStyle=C('--paper');x.stroke()};
+ const lab=(t,px,py,col,dx=10,dy=-12)=>LQ.push({t,px,py,col,dx,dy});
+ const h=A?-B/(2*A):0,k=A?Cc-B*B/(4*A):0;
+ if(A&&SH.t){x.fillStyle=C('--tri');x.globalAlpha=.18;x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(0),Y(Cc));x.lineTo(X(h),Y(k));x.closePath();x.fill();x.globalAlpha=1;x.strokeStyle=C('--tri');x.lineWidth=3;x.stroke();
+  x.setLineDash([5,5]);x.lineWidth=2;x.beginPath();x.moveTo(X(h),Y(k));x.lineTo(X(0),Y(k));x.stroke();x.setLineDash([]);lab('height = '+f(Math.abs(h)),(X(h)+X(0))/2,Y(k),C('--tri'),0,A>0?22:-14)}
+ if(TRAIL&&TR.length){x.fillStyle=C('--curve');x.globalAlpha=.35;TR.forEach(([u,v])=>{x.beginPath();x.arc(X(u),Y(v),3.5,0,7);x.fill()});x.globalAlpha=1}
+ if(A&&SH.ax){x.strokeStyle=C('--axis');x.lineWidth=3.5;x.setLineDash([14,8]);x.beginPath();x.moveTo(X(h),0);x.lineTo(X(h),H);x.stroke();x.setLineDash([]);lab('x = '+f(h),X(h),34,C('--axis'),8,0)}
+ x.strokeStyle=C('--curve');x.lineWidth=4.5;x.lineCap='round';x.beginPath();for(let px=0;px<=W;px+=2){const xv=-R+2*R*px/W,yv=Math.max(-1e4,Math.min(1e4,A*xv*xv+B*xv+Cc));px?x.lineTo(px,Y(yv)):x.moveTo(px,Y(yv))}x.stroke();
+ if(SH.y||SH.t){dot(X(0),Y(Cc),C('--teal'));if(SH.y)lab('(0, '+f(Cc)+')',X(0),Y(Cc),C('--teal'),-10,20)}
+ if(SH.x&&A){const r=roots();if(r)[...new Set(r.map(v=>Math.round(v*1e4)/1e4))].forEach(v=>{dot(X(v),Y(0),C('--xint'));lab('('+f(v)+', 0)',X(v),Y(0),C('--xint'),6,24)})}
+ if(A&&(SH.v||SH.t)){dot(X(h),Y(k),C('--curve'),8);if(SH.v)lab('vertex ('+f(h)+', '+f(k)+')',X(h),Y(k),C('--curve'),12,A>0?26:-14)}
+ if(PT){const px=parseFloat(String($('px').value).replace('−','-')),py=parseFloat(String($('py').value).replace('−','-'));if(!isNaN(px)&&!isNaN(py)){const P0=[X(px),Y(py)];x.strokeStyle=C('--pt');x.lineWidth=3;x.beginPath();x.moveTo(P0[0]-9,P0[1]-9);x.lineTo(P0[0]+9,P0[1]+9);x.moveTo(P0[0]+9,P0[1]-9);x.lineTo(P0[0]-9,P0[1]+9);x.stroke();AN.push(P0);lab('('+f(px)+', '+f(py)+')',P0[0],P0[1],C('--pt'),12,-12)}}
+ x.font='800 15px Nunito';const placed=[];
+ const hit=r=>r.x<2||r.y<2||r.x+r.w>W-2||r.y+r.h>H-2||placed.some(q=>r.x<q.x+q.w+4&&r.x+r.w+4>q.x&&r.y<q.y+q.h+3&&r.y+r.h+3>q.y)||AN.some(([ax,ay])=>ax>r.x-9&&ax<r.x+r.w+9&&ay>r.y-9&&ay<r.y+r.h+9);
+ LQ.forEach(l=>{const w=x.measureText(l.t).width+14,hh=24,pc=[l.dx>=0?l.dx+w/2:l.dx-w/2,l.dy-4];
+  const cands=[pc,[w/2+14,-18],[w/2+14,18],[-w/2-14,-18],[-w/2-14,18],[0,-30],[0,30],[0,-56],[0,56]];
+  let r=null;for(const[cx,cy]of cands){const t={x:l.px+cx-w/2,y:l.py+cy-hh/2,w,h:hh};if(!hit(t)){r=t;break}}
+  if(!r)r={x:Math.max(4,Math.min(W-w-4,l.px+pc[0]-w/2)),y:Math.max(4,Math.min(H-hh-4,l.py+pc[1]-hh/2)),w,h:hh};
+  placed.push(r);x.globalAlpha=.94;x.fillStyle=C('--paper');x.beginPath();x.roundRect(r.x,r.y,r.w,r.h,7);x.fill();x.globalAlpha=1;x.fillStyle=l.col;x.textAlign='center';x.fillText(l.t,r.x+r.w/2,r.y+17)});
+}
+new ResizeObserver(draw).observe($('cv'));
+
+const TASKS=[
+ ['Which coefficient moves the axis?','In general form, change <i>c</i> only. Does the axis of symmetry move? Now change <i>a</i> only. Explain using <i>x</i> = '+FR('−<i>b</i>','2<i>a</i>')+'.',()=>{set('g',{a:2,b:-8,c:3},{ax:true,v:true},true)}],
+ ['The path of the vertex','Turn on “追蹤 vertex”. Change <i>c</i> only: what path does the vertex follow? What stays the same?',()=>{set('g',{a:-1,b:4,c:-2},{ax:true,v:true},true)}],
+ ['Roots and the axis','In intercept form, drag <i>p</i> and <i>q</i>. Where is the axis of symmetry every time? Write a rule using <i>p</i> and <i>q</i>.',()=>{set('i',{a:1,b:-2,c:-8},{ax:true,x:true,v:true})}],
+ ['y-intercept without expanding','In intercept form y = a(x − p)(x − q), find the y-intercept by putting x = 0. Check it on the graph.',()=>{set('i',{a:2,b:2,c:-12},{y:true,x:true})}],
+ ['One vertex, many graphs','In vertex form, keep <i>h</i> and <i>k</i> fixed and change <i>a</i>. How many quadratic functions have the same vertex? What changes, what does not?',()=>{set('v',{a:1,b:-4,c:3},{v:true,ax:true})}],
+ ['Find the missing constant','Show the point (2, 5). Which value of <i>c</i> makes the graph pass through it? Explain how you could find <i>c</i> without the slider.',()=>{set('g',{a:1,b:-6,c:0},{v:true});$('px').value='2';$('py').value='5';PT=true;$('pon').setAttribute('aria-pressed',true);$('pon').textContent='隱藏這一點';update()}],
+ ['A triangle from the graph','Turn on the triangle formed by O, the y-intercept and the vertex. Which coordinates give the base and the height? Find a graph whose triangle has area 12.',()=>{set('g',{a:1,b:-4,c:-5},{t:true,v:true,y:true})}],
+];
+function set(fm,s,sh,tr){Object.assign(S,s);for(const k in SH)SH[k]=!!sh[k];document.querySelectorAll('#tg button').forEach(b=>b.setAttribute('aria-pressed',SH[b.dataset.t]));
+ TR=[];TRAIL=!!tr;$('trail').setAttribute('aria-pressed',TRAIL);$('trail').textContent='追蹤 vertex：'+(TRAIL?'開':'關');PT=false;$('pon').setAttribute('aria-pressed',false);$('pon').textContent='顯示這一點';setForm(fm)}
+$('tasks').innerHTML=TASKS.map((t,i)=>`<details><summary>${i+1}. ${t[0]}</summary><p>${t[1]}</p><button data-i="${i}">設定圖像</button></details>`).join('');
+document.querySelectorAll('#tasks button').forEach(b=>b.addEventListener('click',()=>TASKS[+b.dataset.i][2]()));
+setForm('g');
+}
+</script>
+</body>
+</html>

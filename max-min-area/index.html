@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maximum Area and the Vertex Form</title>
+<style>
+:root{--ink:#14213d;--muted:#4a5568;--bg:#f4f6fa;--card:#fff;--grid:#dde2ea;--curve:#d1343f;--pt:#0b57d0;--rect:#bcd3f7;--rectb:#0b3d91;--hole:#ff8c1a;--good:#13795b;--gold:#f2a516;--soft:#eef2f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","PingFang HK","Microsoft JhengHei",system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:26px 20px 20px}
+header .in{max-width:1080px;margin:auto}
+header h1{margin:0 0 6px;font-size:clamp(24px,4vw,34px)}
+header p{margin:0 0 14px;opacity:.92}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{background:#ffffff1f;color:#fff;border:2px solid #ffffff66;font-size:17px}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);border-color:#fff}
+main{max-width:1080px;margin:auto;padding:20px 16px 60px}
+.pane{display:none}.pane.on{display:block}
+section{background:var(--card);border-radius:18px;padding:22px 22px 24px;margin:0 0 20px;box-shadow:0 2px 10px #14213d14}
+h2{margin:0 0 12px;font-size:22px;display:flex;align-items:center;gap:10px}
+h2 .n{background:var(--ink);color:#fff;border-radius:50%;width:32px;height:32px;display:inline-grid;place-items:center;font-size:17px;flex:none}
+h2 .tag{font-size:14px;padding:3px 10px;border-radius:8px;color:#fff}
+.tmax{background:var(--curve)}.tmin{background:var(--pt)}
+.m{font-family:"Times New Roman",serif;font-style:italic}
+.en{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.prob{background:var(--soft);border-left:6px solid var(--ink);border-radius:10px;padding:12px 16px;margin:6px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.panel{background:#fbfcfe;border:2px solid var(--grid);border-radius:14px;padding:10px}
+.panel .cap{font-weight:700;font-size:14px;color:var(--muted);margin:0 0 4px}
+svg{display:block;width:100%;height:auto;touch-action:none}
+.ctrl{display:flex;align-items:center;gap:12px;margin:16px 0 6px;flex-wrap:wrap}
+.ctrl label{font:italic 700 26px "Times New Roman",serif}
+.ctrl input[type=range]{flex:1;min-width:200px;accent-color:var(--pt);height:34px}
+.ctrl .v{font:700 22px "Times New Roman",serif;min-width:70px;text-align:right}
+.read{font:22px "Times New Roman",serif;background:var(--soft);border-radius:10px;padding:8px 14px;margin:8px 0}
+.read b{color:var(--curve)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--ink);color:#fff}
+button.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.key{border:2.5px solid var(--good);background:#e9f6f1;border-radius:12px;padding:12px 16px;margin:14px 0 0}
+.key b{color:var(--good)}
+.steps{font:24px/1.9 "Times New Roman",serif;margin:8px 0 12px;padding:10px 18px;background:var(--soft);border-radius:12px}
+.steps>div{opacity:0;transform:translateY(6px);transition:.35s;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.steps>div.on{opacity:1;transform:none}
+.steps.all>div{opacity:1;transform:none}
+.steps .why{font:15px system-ui,sans-serif;color:var(--muted)}
+.steps .fin{color:var(--curve);font-weight:700}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.8em;margin:0 2px}
+.fr>span:last-child{border-top:1.5px solid currentColor;padding:0 2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+td,th{border:2px solid var(--grid);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.bad{color:#b42318;font-weight:700}.ok{color:var(--good);font-weight:700}
+.hide{display:none}
+.note{font-size:15px;color:var(--muted)}
+.qsel{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.qsel button{background:#fff;color:var(--ink);border:2.5px solid var(--ink)}
+.qsel button[aria-selected=true]{background:var(--ink);color:#fff}
+.qsel button.done::after{content:" ✔";color:var(--good)}
+.qsel button[aria-selected=true].done::after{color:#7fe0b5}
+.part{border:2px solid var(--grid);border-radius:14px;padding:14px 16px;margin:14px 0 0}
+.part h3{margin:0 0 8px;font-size:18px}
+.fill{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:24px "Times New Roman",serif}
+.fill input{width:84px;font:22px "Times New Roman",serif;padding:6px 8px;border:2.5px solid var(--ink);border-radius:10px;text-align:center}
+.fill input.r{border-color:var(--good);background:#e9f6f1}.fill input.w{border-color:#b42318;background:#fde8e7}
+.fb{min-height:26px;font-weight:700;margin-top:8px}
+.hints{margin:10px 0 0;padding-left:22px}.hints li{margin:4px 0}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+.cmp>div{border:2.5px solid;border-radius:14px;padding:12px 16px}
+.cmp .mx{border-color:var(--curve);background:#fdecea}.cmp .mn{border-color:var(--pt);background:#e8f0fe}
+.cmp h4{margin:0 0 6px;font-size:18px}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>應用題：用 vertex form 找出最大 / 最小面積</h1>
+<p>點解 complete the square 之後，vertex 嘅 y-coordinate 就係面積嘅 maximum / minimum value？先睇兩條例題，再做實戰題。</p>
+<div class="tabs" role="tablist"><button role="tab" data-p="p1" aria-selected="true">例題一：最大值</button><button role="tab" data-p="p2" aria-selected="false">例題二：最小值</button><button role="tab" data-p="p3" aria-selected="false">實戰題</button></div>
+</div></header>
+<main>
+
+<!-- ================= EXAMPLE 1: MAXIMUM ================= -->
+<div class="pane on" id="p1">
+<section>
+<h2><span class="n">0</span>題目 <span class="tag tmax">Maximum</span></h2>
+<div class="prob en">A rectangle has a perimeter of <b>20 m</b>. Its width is <span class="m">x</span> m.<br>Find the <b>maximum area</b> of the rectangle.</div>
+<p class="en" style="margin:12px 0 0">Length = <span class="m">10 − x</span> m, so the area is <span class="m" style="font-size:22px">A = x(10 − x)</span> m².</p>
+</section>
+<section>
+<h2><span class="n">1</span>拖動 x，觀察面積怎樣改變</h2>
+<p style="margin:0">每一個 <span class="m">x</span> 都對應一個長方形。拖動滑桿，看看哪一個長方形最大。</p>
+<div class="ctrl"><label for="x1">x</label><input id="x1" type="range" min="0.5" max="9.5" step="0.1" value="2"><span class="v" id="x1v"></span></div>
+<div class="read en" id="r1"></div>
+<div class="two">
+ <div class="panel"><p class="cap">長方形</p><svg id="rect1" viewBox="0 0 400 360"></svg></div>
+ <div class="panel"><p class="cap">Graph of A against x（每個長方形 = 圖上一點）</p><svg id="g1" viewBox="0 0 420 360"></svg></div>
+</div>
+<div class="chips" style="margin-top:12px"><button id="showC1">顯示完整 graph</button><button class="alt" id="clr1">清除已記錄的點</button></div>
+<div class="key en"><b>Key idea:</b> each rectangle gives one point (x, A) on the graph.<br>The <b>highest point</b> of the graph is the <b>largest rectangle</b>. The highest point is the <b>vertex</b>.</div>
+</section>
+<section>
+<h2><span class="n">2</span>Complete the square</h2>
+<p style="margin:0">逐步按「下一步」。</p>
+<div class="steps" id="st1">
+ <div>A = x(10 − x)</div>
+ <div>&nbsp;&nbsp;= −x² + 10x</div>
+ <div>&nbsp;&nbsp;= −(x² − 10x)<span class="why">take out −1</span></div>
+ <div>&nbsp;&nbsp;= −(x² − 10x + 25 − 25)<span class="why">add and subtract 5² = 25</span></div>
+ <div>&nbsp;&nbsp;= −(x − 5)² + 25</div>
+ <div class="fin">&nbsp;&nbsp;= 25 − (x − 5)²</div>
+</div>
+<div class="chips"><button data-sn="st1">下一步</button><button class="alt" data-sr="st1">重新開始</button></div>
+</section>
+<section>
+<h2><span class="n">3</span>為甚麼 25 就是最大面積？</h2>
+<p style="margin:0">看 <span class="m" style="font-size:20px">A = 25 − (x − 5)²</span>：面積 = 25 <b>減去</b>一個<b style="color:#c25e00">橙色部分</b>。拖動滑桿，留意橙色部分。</p>
+<div class="ctrl"><label for="x2">x</label><input id="x2" type="range" min="0.5" max="9.5" step="0.1" value="2"><span class="v" id="x2v"></span></div>
+<div class="read en" id="r2"></div>
+<div class="two">
+ <div class="panel"><p class="cap">A = 25 − (x − 5)²（面積條）</p><svg id="bar1" viewBox="0 0 420 300"></svg></div>
+ <div class="panel"><p class="cap">長方形 vs 5 m × 5 m 正方形</p><svg id="geo" viewBox="0 0 400 360"></svg>
+  <div class="chips" style="margin-top:8px"><button id="mv">把多出的長條搬過去</button><button class="alt" id="mvB">還原</button></div></div>
+</div>
+<div class="key en">(x − 5)² is a square, so <b>(x − 5)² ≥ 0</b>.<br>So A = 25 − (x − 5)² <b>≤ 25</b>: the area can never be more than 25.<br>A = 25 only when (x − 5)² = 0, i.e. <b>x = 5</b>.<br>So the <b>maximum area is 25 m²</b>, when x = 5 (a 5 m × 5 m square).</div>
+</section>
+<section>
+<h2><span class="n">4</span>在 graph 上讀出答案</h2>
+<div class="two">
+ <div class="panel"><svg id="g4" viewBox="0 0 420 360"></svg></div>
+ <div>
+  <p class="en" style="margin-top:0;font-size:19px"><span class="m" style="font-size:22px">A = −(x − 5)² + 25</span><br>vertex = <b>(5, 25)</b></p>
+  <table class="en">
+   <tr><th style="width:42%">Vertex form<br><span class="m">y = a(x − h)² + k</span></th><th>In this question</th></tr>
+   <tr><td><span class="m">a</span> &lt; 0</td><td>a = −1 &lt; 0: opens downwards, so the vertex is a <b>maximum</b> point</td></tr>
+   <tr><td><span class="m">h</span> (x-coordinate)</td><td>x = 5: the <b>width</b> that gives the maximum area</td></tr>
+   <tr><td><span class="m">k</span> (y-coordinate)</td><td>A = 25: the <b>maximum area</b> itself</td></tr>
+  </table>
+ </div>
+</div>
+<p style="margin:16px 0 6px;font-weight:700">常見錯誤</p>
+<table class="en">
+ <tr><td class="bad">✘ “The maximum area is 5 m².”</td><td>5 is the x-coordinate: it is the <b>width</b>, not the area.</td></tr>
+ <tr><td class="bad">✘ “−(x − 5)² + 25, so the maximum is −25.”</td><td>The minus sign is in front of (x − 5)², not 25. The maximum value is <b>+25</b>.</td></tr>
+ <tr><td class="bad">✘ “The vertex is (−5, 25).”</td><td>(x − 5)² = 0 when x = <b>5</b>, not −5.</td></tr>
+ <tr><td class="ok">✔ Full answer</td><td>A = −(x − 5)² + 25. The maximum area is <b>25 m²</b>, when the width is <b>5 m</b>.</td></tr>
+</table>
+<div class="chips" style="margin-top:16px"><button data-go="p2">下一題：例題二（最小值）→</button></div>
+</section>
+</div>
+
+<!-- ================= EXAMPLE 2: MINIMUM ================= -->
+<div class="pane" id="p2">
+<section>
+<h2><span class="n">0</span>題目 <span class="tag tmin">Minimum</span></h2>
+<div class="prob en">ABCD is a square of side <b>10 cm</b>. P, Q, R and S lie on AB, BC, CD and DA such that<br>AP = BQ = CR = DS = <span class="m">x</span> cm. PQRS is a square.<br>Find the <b>minimum area</b> of PQRS.</div>
+<p class="en" style="margin:12px 0 0">By Pythagoras' theorem, PQ² = x² + (10 − x)², so the area is <span class="m" style="font-size:22px">A = x² + (10 − x)²</span> cm².</p>
+</section>
+<section>
+<h2><span class="n">1</span>拖動 x，觀察 PQRS 的面積</h2>
+<p style="margin:0">拖動滑桿，看看 PQRS 甚麼時候最<b>細</b>。</p>
+<div class="ctrl"><label for="y1">x</label><input id="y1" type="range" min="0.5" max="9.5" step="0.1" value="2"><span class="v" id="y1v"></span></div>
+<div class="read en" id="s1"></div>
+<div class="two">
+ <div class="panel"><p class="cap">正方形 PQRS（藍色）</p><svg id="sq2" viewBox="0 0 400 380"></svg></div>
+ <div class="panel"><p class="cap">Graph of A against x</p><svg id="h1" viewBox="0 0 420 360"></svg></div>
+</div>
+<div class="chips" style="margin-top:12px"><button id="showC2">顯示完整 graph</button><button class="alt" id="clr2">清除已記錄的點</button></div>
+<div class="key en"><b>Key idea:</b> this time we want the <b>lowest point</b> of the graph: the <b>smallest</b> square PQRS. The lowest point is also the <b>vertex</b>.</div>
+</section>
+<section>
+<h2><span class="n">2</span>Complete the square</h2>
+<p style="margin:0">逐步按「下一步」。</p>
+<div class="steps" id="st2">
+ <div>A = x² + (10 − x)²</div>
+ <div>&nbsp;&nbsp;= x² + 100 − 20x + x²</div>
+ <div>&nbsp;&nbsp;= 2x² − 20x + 100</div>
+ <div>&nbsp;&nbsp;= 2(x² − 10x) + 100<span class="why">take out 2 from the x terms</span></div>
+ <div>&nbsp;&nbsp;= 2(x² − 10x + 25 − 25) + 100<span class="why">add and subtract 5² = 25</span></div>
+ <div>&nbsp;&nbsp;= 2(x − 5)² − 50 + 100<span class="why">2 × (−25) = −50</span></div>
+ <div class="fin">&nbsp;&nbsp;= 2(x − 5)² + 50</div>
+</div>
+<div class="chips"><button data-sn="st2">下一步</button><button class="alt" data-sr="st2">重新開始</button></div>
+</section>
+<section>
+<h2><span class="n">3</span>為甚麼 50 就是最小面積？</h2>
+<p style="margin:0">看 <span class="m" style="font-size:20px">A = 50 + 2(x − 5)²</span>：面積 = 50 <b>加上</b>一個<b style="color:#c25e00">橙色部分</b>。拖動滑桿，留意橙色部分。</p>
+<div class="ctrl"><label for="y2">x</label><input id="y2" type="range" min="0.5" max="9.5" step="0.1" value="2"><span class="v" id="y2v"></span></div>
+<div class="read en" id="s2"></div>
+<div class="two">
+ <div class="panel"><p class="cap">A = 50 + 2(x − 5)²（面積條）</p><svg id="bar2" viewBox="0 0 420 300"></svg></div>
+ <div class="panel"><p class="cap">PQRS 與最小的正方形（虛線）</p><svg id="sq3" viewBox="0 0 400 380"></svg></div>
+</div>
+<div class="key en">2(x − 5)² ≥ 0, so A = 50 + 2(x − 5)² <b>≥ 50</b>: the area can never be less than 50.<br>A = 50 only when (x − 5)² = 0, i.e. <b>x = 5</b> (P, Q, R, S are the mid-points).<br>So the <b>minimum area is 50 cm²</b>, when x = 5.</div>
+</section>
+<section>
+<h2><span class="n">4</span>在 graph 上讀出答案</h2>
+<div class="two">
+ <div class="panel"><svg id="h4" viewBox="0 0 420 360"></svg></div>
+ <div>
+  <p class="en" style="margin-top:0;font-size:19px"><span class="m" style="font-size:22px">A = 2(x − 5)² + 50</span><br>vertex = <b>(5, 50)</b></p>
+  <table class="en">
+   <tr><th style="width:42%">Vertex form<br><span class="m">y = a(x − h)² + k</span></th><th>In this question</th></tr>
+   <tr><td><span class="m">a</span> &gt; 0</td><td>a = 2 &gt; 0: opens upwards, so the vertex is a <b>minimum</b> point</td></tr>
+   <tr><td><span class="m">h</span> (x-coordinate)</td><td>x = 5: the value of x that gives the minimum area</td></tr>
+   <tr><td><span class="m">k</span> (y-coordinate)</td><td>A = 50: the <b>minimum area</b> itself</td></tr>
+  </table>
+ </div>
+</div>
+<p style="margin:16px 0 6px;font-weight:700">最大值 vs 最小值</p>
+<div class="cmp en">
+ <div class="mx"><h4>Maximum (Example 1)</h4><span class="m" style="font-size:21px">A = −(x − 5)² + 25</span><br>a &lt; 0: opens downwards ∩<br>A = 25 <b>minus</b> something ≥ 0, so A ≤ 25<br><b>Maximum value = k = 25</b></div>
+ <div class="mn"><h4>Minimum (Example 2)</h4><span class="m" style="font-size:21px">A = 2(x − 5)² + 50</span><br>a &gt; 0: opens upwards ∪<br>A = 50 <b>plus</b> something ≥ 0, so A ≥ 50<br><b>Minimum value = k = 50</b></div>
+</div>
+<p style="margin:16px 0 6px;font-weight:700">常見錯誤</p>
+<table class="en">
+ <tr><td class="bad">✘ “2(x − 5)² + 50, so the minimum area is 100.”</td><td>Expand carefully: 2(x² − 10x + 25 − 25) + 100 = 2(x − 5)² <b>− 50</b> + 100.</td></tr>
+ <tr><td class="bad">✘ “The minimum area is 5 cm².”</td><td>5 is the value of x, not the area.</td></tr>
+ <tr><td class="ok">✔ Full answer</td><td>A = 2(x − 5)² + 50. The minimum area is <b>50 cm²</b>, when x = <b>5</b>.</td></tr>
+</table>
+<div class="chips" style="margin-top:16px"><button data-go="p3">開始實戰題 →</button></div>
+</section>
+</div>
+
+<!-- ================= PRACTICE ================= -->
+<div class="pane" id="p3">
+<section>
+<h2>實戰題</h2>
+<p style="margin:0 0 12px">揀一題。先用滑桿探索，再完成 (a) 和 (b)。有需要可以按「提示」。</p>
+<div class="qsel" id="qsel"></div>
+<div id="qbox"></div>
+</section>
+</div>
+<p class="note">提示：在 iPad 上可以直接拖動圖上的點。</p>
+</main>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const txt=(p,x,y,s,a={})=>{const e=el('text',Object.assign({x,y,'font-size':16,fill:'#14213d','font-family':'"Times New Roman",serif'},a),p);e.textContent=s;return e};
+const fmt=v=>{v=Math.round(v*100)/100;return (v<0?'−':'')+Math.abs(v)};
+const C={ink:'#14213d',grid:'#dde2ea',curve:'#d1343f',pt:'#0b57d0',rect:'#bcd3f7',rectb:'#0b3d91',hole:'#ff8c1a',gold:'#f2a516',good:'#13795b',tri:'#e4e8ef'};
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+
+/* tabs */
+function go(p){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));document.querySelectorAll('.pane').forEach(d=>d.classList.toggle('on',d.id===p));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.p)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+
+/* ---------- graph ---------- */
+function Graph(svg,o){
+ const W=420,H=360,L=60,R=16,T=18,B=44;
+ const X=v=>L+(v-o.x0)/(o.x1-o.x0)*(W-L-R),Y=v=>H-B-(v-o.y0)/(o.y1-o.y0)*(H-T-B);
+ const inv=px=>o.x0+(px-L)/(W-L-R)*(o.x1-o.x0);
+ const g={o,pts:[],showCurve:!!o.curve,x:o.start};
+ g.draw=function(){svg.innerHTML='';
+  for(let v=o.x0;v<=o.x1+1e-9;v+=o.xs){el('line',{x1:X(v),x2:X(v),y1:Y(o.y0),y2:Y(o.y1),stroke:C.grid,'stroke-width':1.5},svg);if(v>o.x0)txt(svg,X(v),Y(0)+22,fmt(v),{'text-anchor':'middle','font-size':15})}
+  for(let v=o.y0;v<=o.y1+1e-9;v+=o.ys){el('line',{x1:X(o.x0),x2:X(o.x1),y1:Y(v),y2:Y(v),stroke:C.grid,'stroke-width':1.5},svg);if(v>o.y0)txt(svg,X(0)-8,Y(v)+5,fmt(v),{'text-anchor':'end','font-size':15})}
+  el('line',{x1:X(o.x0),x2:X(o.x1)+6,y1:Y(0),y2:Y(0),stroke:C.ink,'stroke-width':2.5},svg);
+  el('line',{x1:X(0),x2:X(0),y1:Y(o.y0),y2:Y(o.y1)-6,stroke:C.ink,'stroke-width':2.5},svg);
+  txt(svg,X(o.x1)-2,Y(0)-8,'x',{'text-anchor':'end','font-style':'italic','font-weight':700,'font-size':18});
+  txt(svg,X(0)+8,T+12,'A',{'font-style':'italic','font-weight':700,'font-size':18});
+  txt(svg,X(0)-8,Y(0)+22,'O',{'text-anchor':'end','font-style':'italic'});
+  if(g.showCurve){let d='';for(let v=o.x0;v<=o.x1+1e-9;v+=(o.x1-o.x0)/200){const y=o.f(v);if(y<o.y0-1e-9||y>o.y1)continue;d+=(d?'L':'M')+X(v).toFixed(1)+' '+Y(y).toFixed(1)}el('path',{d,fill:'none',stroke:C.curve,'stroke-width':4,'stroke-linecap':'round'},svg)}
+  g.pts.forEach(v=>el('circle',{cx:X(v),cy:Y(o.f(v)),r:5,fill:C.curve,stroke:'#fff','stroke-width':1.5},svg));
+  if(o.vertex){const[vx,vy]=o.vertex;
+   el('line',{x1:X(vx),x2:X(vx),y1:Y(0),y2:Y(vy),stroke:C.ink,'stroke-width':2,'stroke-dasharray':'6 5'},svg);
+   el('line',{x1:X(0),x2:X(vx),y1:Y(vy),y2:Y(vy),stroke:C.ink,'stroke-width':2,'stroke-dasharray':'6 5'},svg);
+   el('circle',{cx:X(vx),cy:Y(vy),r:9,fill:C.gold,stroke:C.ink,'stroke-width':2.5},svg);
+   txt(svg,X(vx)+12,Y(vy)+(o.vlow?24:-10),`vertex (${fmt(vx)}, ${fmt(vy)})`,{'font-weight':700});
+   if(o.callout){const c=o.callout,sx='system-ui,sans-serif';
+    el('rect',{x:X(vx)-66,y:Y(0)-58,width:132,height:40,rx:8,fill:'#e8f0fe',stroke:C.pt,'stroke-width':2},svg);
+    txt(svg,X(vx),Y(0)-42,c.x,{'text-anchor':'middle','font-size':14,'font-family':sx,'font-weight':700,fill:C.pt});
+    txt(svg,X(vx),Y(0)-25,'(when)',{'text-anchor':'middle','font-size':13,'font-family':sx,fill:C.pt});
+    const by=c.below?Y(vy)+8:Y(vy)-50;
+    el('rect',{x:X(0)+8,y:by,width:150,height:40,rx:8,fill:'#fdecea',stroke:C.curve,'stroke-width':2},svg);
+    txt(svg,X(0)+83,by+17,c.y,{'text-anchor':'middle','font-size':14,'font-family':sx,'font-weight':700,fill:C.curve});
+    txt(svg,X(0)+83,by+34,'(what)',{'text-anchor':'middle','font-size':13,'font-family':sx,fill:C.curve})}}
+  if(g.x!=null){const v=g.x,y=o.f(v);
+   el('line',{x1:X(v),x2:X(v),y1:Y(0),y2:Y(y),stroke:C.pt,'stroke-width':2.5,'stroke-dasharray':'5 4'},svg);
+   el('line',{x1:X(0),x2:X(v),y1:Y(y),y2:Y(y),stroke:C.pt,'stroke-width':2.5,'stroke-dasharray':'5 4'},svg);
+   el('rect',{x:X(0)-56,y:Y(y)-13,width:52,height:24,rx:5,fill:'#fff',stroke:C.pt,'stroke-width':1.5},svg);
+   txt(svg,X(0)-8,Y(y)+5,fmt(y),{'text-anchor':'end','font-weight':700,fill:C.pt});
+   el('circle',{cx:X(v),cy:Y(y),r:10,fill:C.pt,stroke:'#fff','stroke-width':3},svg);
+   el('circle',{cx:X(v),cy:Y(y),r:22,fill:'transparent',class:'h',style:'cursor:grab'},svg)}};
+ if(o.drag){let on=false;const mv=e=>{if(!on)return;const r=svg.getBoundingClientRect();let v=inv((e.clientX-r.left)/r.width*W);v=Math.max(o.min,Math.min(o.max,Math.round(v/o.step)*o.step));o.drag(Math.round(v*100)/100)};
+  svg.addEventListener('pointerdown',e=>{if(e.target.classList.contains('h')){on=true;svg.setPointerCapture(e.pointerId);mv(e)}});
+  svg.addEventListener('pointermove',mv);svg.addEventListener('pointerup',()=>on=false)}
+ return g}
+
+/* step reveal */
+document.querySelectorAll('[data-sn]').forEach(b=>{const box=$(b.dataset.sn),d=[...box.children];let n=1;const show=()=>{d.forEach((x,i)=>x.classList.toggle('on',i<n));b.disabled=n>=d.length};
+ b.addEventListener('click',()=>{n++;show()});document.querySelector(`[data-sr="${b.dataset.sn}"]`).addEventListener('click',()=>{n=1;show()});show()});
+
+/* bar: base ± extra */
+function bar(svg,base,extra,max,mode){svg.innerHTML='';const L=30,Wd=360,sc=Wd/max,y=90,h=70,sx='system-ui,sans-serif';
+ if(mode==='minus'){const A=base-extra;
+  el('rect',{x:L,y,width:A*sc,height:h,fill:C.rect,stroke:C.rectb,'stroke-width':3},svg);
+  if(extra>0)el('rect',{x:L+A*sc,y,width:extra*sc,height:h,fill:C.hole,stroke:C.ink,'stroke-width':3},svg);
+  el('rect',{x:L,y,width:base*sc,height:h,fill:'none',stroke:C.ink,'stroke-width':3,'stroke-dasharray':'8 6'},svg);
+  txt(svg,L,y-40,base+' (the most we could ever have)',{'font-size':17,'font-weight':700,'font-family':sx});
+  el('path',{d:`M${L} ${y-22} L${L} ${y-12} L${L+base*sc} ${y-12} L${L+base*sc} ${y-22}`,fill:'none',stroke:C.ink,'stroke-width':2.5},svg);
+  txt(svg,L+A*sc/2,y+h/2+7,'A = '+fmt(A),{'text-anchor':'middle','font-size':20,'font-weight':700,fill:C.rectb});
+  if(extra>0){el('path',{d:`M${L+A*sc} ${y+h+12} L${L+A*sc} ${y+h+22} L${L+base*sc} ${y+h+22} L${L+base*sc} ${y+h+12}`,fill:'none',stroke:'#c25e00','stroke-width':2.5},svg);
+   txt(svg,L+Wd,y+h+48,'(x − 5)² = '+fmt(extra)+' is taken away',{'text-anchor':'end','font-size':17,'font-weight':700,fill:'#c25e00','font-family':sx})}
+  else txt(svg,L+Wd/2,y+h+48,'(x − 5)² = 0: nothing is taken away!',{'text-anchor':'middle','font-size':18,'font-weight':700,fill:C.good,'font-family':sx});
+  txt(svg,L+Wd/2,265,extra>0?'Area is less than '+base:'Area = '+base+': the maximum',{'text-anchor':'middle','font-size':20,'font-weight':700,fill:extra>0?C.ink:C.good,'font-family':sx})}
+ else{const A=base+extra;
+  el('rect',{x:L,y,width:base*sc,height:h,fill:C.rect,stroke:C.rectb,'stroke-width':3},svg);
+  if(extra>0)el('rect',{x:L+base*sc,y,width:Math.min(extra,max-base)*sc,height:h,fill:C.hole,stroke:C.ink,'stroke-width':3},svg);
+  txt(svg,L+base*sc/2,y+h/2+7,String(base),{'text-anchor':'middle','font-size':22,'font-weight':700,fill:C.rectb});
+  txt(svg,L,y-40,base+' (the least we could ever have)',{'font-size':17,'font-weight':700,'font-family':sx});
+  el('path',{d:`M${L} ${y-22} L${L} ${y-12} L${L+base*sc} ${y-12} L${L+base*sc} ${y-22}`,fill:'none',stroke:C.ink,'stroke-width':2.5},svg);
+  if(extra>0){const e2=Math.min(extra,max-base);el('path',{d:`M${L+base*sc} ${y+h+12} L${L+base*sc} ${y+h+22} L${L+(base+e2)*sc} ${y+h+22} L${L+(base+e2)*sc} ${y+h+12}`,fill:'none',stroke:'#c25e00','stroke-width':2.5},svg);
+   txt(svg,L+Wd,y+h+48,'2(x − 5)² = '+fmt(extra)+' is added on',{'text-anchor':'end','font-size':17,'font-weight':700,fill:'#c25e00','font-family':sx})}
+  else txt(svg,L+Wd/2,y+h+48,'2(x − 5)² = 0: nothing is added!',{'text-anchor':'middle','font-size':18,'font-weight':700,fill:C.good,'font-family':sx});
+  txt(svg,L+Wd/2,265,extra>0?'A = '+fmt(A)+': more than '+base:'A = '+base+': the minimum',{'text-anchor':'middle','font-size':20,'font-weight':700,fill:extra>0?C.ink:C.good,'font-family':sx})}}
+
+/* ======== Example 1 ======== */
+const f1=x=>x*(10-x);
+const g1=Graph($('g1'),{x0:0,x1:10,y0:0,y1:30,xs:1,ys:5,f:f1,start:2,min:.5,max:9.5,step:.1,drag:v=>set1(v)});
+function drawRect(svg,w,h,sc,ox,oy,lw,lh){svg.innerHTML='';
+ el('rect',{x:ox,y:oy-h*sc,width:w*sc,height:h*sc,fill:C.rect,stroke:C.rectb,'stroke-width':3},svg);
+ txt(svg,ox+w*sc/2,oy+24,lw,{'text-anchor':'middle','font-size':20,'font-style':'italic','font-weight':700});
+ txt(svg,ox-10,oy-h*sc/2+6,lh,{'text-anchor':'end','font-size':20,'font-style':'italic','font-weight':700});
+ txt(svg,ox+w*sc/2,oy-h*sc/2+7,'A = '+fmt(w*h),{'text-anchor':'middle','font-size':Math.max(14,Math.min(22,w*sc/5)),'font-weight':700,fill:C.rectb})}
+function set1(v){v=Math.round(v*10)/10;$('x1').value=v;$('x1v').textContent=fmt(v);g1.x=v;if(!g1.pts.some(p=>Math.abs(p-v)<1e-6))g1.pts.push(v);
+ g1.draw();drawRect($('rect1'),v,10-v,30,110,330,'x = '+fmt(v),'10 − x = '+fmt(10-v));
+ $('r1').innerHTML=`x = ${fmt(v)}: &nbsp;A = ${fmt(v)} × ${fmt(10-v)} = <b>${fmt(f1(v))}</b> m²`}
+$('x1').addEventListener('input',e=>set1(+e.target.value));
+$('showC1').addEventListener('click',()=>{g1.showCurve=!g1.showCurve;$('showC1').textContent=g1.showCurve?'隱藏完整 graph':'顯示完整 graph';g1.draw()});
+$('clr1').addEventListener('click',()=>{g1.pts=[];set1(g1.x)});set1(2);
+
+let anim=0;
+function set2(v){v=Math.round(v*10)/10;$('x2').value=v;$('x2v').textContent=fmt(v);const q=(v-5)**2;
+ $('r2').innerHTML=`x = ${fmt(v)}: &nbsp;A = 25 − (${fmt(v)} − 5)² = 25 − <span style="color:#c25e00;font-weight:700">${fmt(q)}</span> = <b>${fmt(25-q)}</b> m²`;
+ bar($('bar1'),25,q,25,'minus');geo(v)}
+function geo(v){const s=$('geo');s.innerHTML='';const sc=30,ox=60,oy=330,P=(x,y)=>[ox+x*sc,oy-y*sc];
+ const R=(x,y,w,h,a)=>{const[px,py]=P(x,y+h);return el('rect',Object.assign({x:px,y:py,width:w*sc,height:h*sc},a),s)};
+ const t=anim,lo=v<5,d=Math.abs(5-v);
+ if(lo){R(0,0,v,5,{fill:C.rect,stroke:C.rectb,'stroke-width':2.5});
+  if(d>.01)R(v*t,5-5*t,v+(d-v)*t,d+(v-d)*t,{fill:'#9ec0f2',stroke:C.rectb,'stroke-width':2.5});
+  if(t>=1&&d>.01)R(v,v,d,d,{fill:C.hole,stroke:C.ink,'stroke-width':2.5})}
+ else{R(0,0,5,10-v,{fill:C.rect,stroke:C.rectb,'stroke-width':2.5});
+  if(d>.01)R(5-5*t,(10-v)*t,d+((10-v)-d)*t,(10-v)+(d-(10-v))*t,{fill:'#9ec0f2',stroke:C.rectb,'stroke-width':2.5});
+  if(t>=1&&d>.01)R(10-v,10-v,d,d,{fill:C.hole,stroke:C.ink,'stroke-width':2.5})}
+ R(0,0,5,5,{fill:'none',stroke:C.ink,'stroke-width':3,'stroke-dasharray':'9 6'});
+ const[a,b]=P(2.5,0);txt(s,a,b+24,'5',{'text-anchor':'middle','font-size':18,'font-weight':700});
+ const[c,dd]=P(0,2.5);txt(s,c-10,dd+6,'5',{'text-anchor':'end','font-size':18,'font-weight':700});
+ const msg=t>=1?(d>.01?`rectangle = 25 − (orange ${fmt(d)} × ${fmt(d)} square)`:'rectangle = the 5 × 5 square'):'dashed: the 5 m × 5 m square';
+ txt(s,200,22,msg,{'text-anchor':'middle','font-size':16,'font-weight':700,'font-family':'system-ui,sans-serif',fill:t>=1&&d>.01?'#c25e00':C.ink})}
+function animate(to){const t0=performance.now(),from=anim;const step=n=>{const u=Math.min(1,(n-t0)/700);anim=from+(to-from)*(u<.5?2*u*u:1-(-2*u+2)**2/2);geo(+$('x2').value);if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+$('x2').addEventListener('input',e=>set2(+e.target.value));
+$('mv').addEventListener('click',()=>animate(1));$('mvB').addEventListener('click',()=>animate(0));set2(2);
+const g4=Graph($('g4'),{x0:0,x1:10,y0:0,y1:35,xs:1,ys:5,f:f1,curve:true,vertex:[5,25],callout:{x:'x = 5: width',y:'A = 25: max area'}});g4.x=null;g4.draw();
+
+/* ======== Example 2 ======== */
+const f2=x=>x*x+(10-x)**2;
+const h1=Graph($('h1'),{x0:0,x1:10,y0:0,y1:100,xs:1,ys:20,f:f2,start:2,min:.5,max:9.5,step:.1,drag:v=>sq1(v)});
+function inner(svg,v,ghost){svg.innerHTML='';const sc=30,ox=50,oy=340,P=(x,y)=>[ox+x*sc,oy-y*sc],pt=(x,y)=>P(x,y).join(' ');
+ const A=[0,10],B=[10,10],Cc=[10,0],D=[0,0],Pp=[v,10],Q=[10,10-v],Rr=[10-v,0],S=[0,v];
+ el('polygon',{points:[A,B,Cc,D].map(p=>pt(...p)).join(' '),fill:C.tri,stroke:C.ink,'stroke-width':3},svg);
+ if(ghost)el('polygon',{points:[[5,10],[10,5],[5,0],[0,5]].map(p=>pt(...p)).join(' '),fill:'none',stroke:C.good,'stroke-width':3,'stroke-dasharray':'9 6'},svg);
+ el('polygon',{points:[Pp,Q,Rr,S].map(p=>pt(...p)).join(' '),fill:ghost?'#bcd3f7cc':C.rect,stroke:C.rectb,'stroke-width':3},svg);
+ const lab=(p,s,dx,dy)=>{const[x,y]=P(...p);txt(svg,x+dx,y+dy,s,{'font-size':19,'font-weight':700,'text-anchor':'middle'})};
+ lab(A,'A',-12,-6);lab(B,'B',12,-6);lab(Cc,'C',12,18);lab(D,'D',-12,18);lab(Pp,'P',0,-8);lab(Q,'Q',16,6);lab(Rr,'R',0,22);lab(S,'S',-16,6);
+ const mid=(p,q)=>P((p[0]+q[0])/2,(p[1]+q[1])/2);
+ let[a,b]=mid(A,Pp);txt(svg,a,b-8,'x',{'text-anchor':'middle','font-size':17,'font-style':'italic',fill:C.pt,'font-weight':700});
+ [a,b]=mid(Pp,B);txt(svg,a,b-8,fmt(10-v),{'text-anchor':'middle','font-size':15,fill:C.muted||'#4a5568'});
+ [a,b]=mid(B,Q);txt(svg,a+14,b+5,'x',{'font-size':17,'font-style':'italic',fill:C.pt,'font-weight':700});
+ [a,b]=mid(Cc,Rr);txt(svg,a,b+20,'x',{'text-anchor':'middle','font-size':17,'font-style':'italic',fill:C.pt,'font-weight':700});
+ [a,b]=mid(D,S);txt(svg,a-14,b+5,'x',{'text-anchor':'end','font-size':17,'font-style':'italic',fill:C.pt,'font-weight':700});
+ const c=P(5,5);txt(svg,c[0],c[1]+7,'A = '+fmt(f2(v)),{'text-anchor':'middle','font-size':20,'font-weight':700,fill:C.rectb})}
+function sq1(v){v=Math.round(v*10)/10;$('y1').value=v;$('y1v').textContent=fmt(v);h1.x=v;if(!h1.pts.some(p=>Math.abs(p-v)<1e-6))h1.pts.push(v);h1.draw();inner($('sq2'),v);
+ $('s1').innerHTML=`x = ${fmt(v)}: &nbsp;A = ${fmt(v)}² + ${fmt(10-v)}² = <b>${fmt(f2(v))}</b> cm²`}
+$('y1').addEventListener('input',e=>sq1(+e.target.value));
+$('showC2').addEventListener('click',()=>{h1.showCurve=!h1.showCurve;$('showC2').textContent=h1.showCurve?'隱藏完整 graph':'顯示完整 graph';h1.draw()});
+$('clr2').addEventListener('click',()=>{h1.pts=[];sq1(h1.x)});sq1(2);
+function sq2(v){v=Math.round(v*10)/10;$('y2').value=v;$('y2v').textContent=fmt(v);const q=2*(v-5)**2;
+ $('s2').innerHTML=`x = ${fmt(v)}: &nbsp;A = 50 + 2(${fmt(v)} − 5)² = 50 + <span style="color:#c25e00;font-weight:700">${fmt(q)}</span> = <b>${fmt(50+q)}</b> cm²`;
+ bar($('bar2'),50,q,100,'plus');inner($('sq3'),v,true)}
+$('y2').addEventListener('input',e=>sq2(+e.target.value));sq2(2);
+const h4=Graph($('h4'),{x0:0,x1:10,y0:0,y1:100,xs:1,ys:20,f:f2,curve:true,vertex:[5,50],vlow:true,callout:{x:'x = 5: mid-points',y:'A = 50: min area',below:true}});h4.x=null;h4.draw();
+
+/* ======== Practice ======== */
+const Q=[
+ {t:'Q1 圍欄',mm:'max',unit:'m²',
+  p:'A farmer uses <b>40 m</b> of fencing to build a rectangular pen against a wall (the wall needs no fence). Each side perpendicular to the wall is <span class="m">x</span> m.',
+  given:'A = x(40 − 2x)',f:x=>x*(40-2*x),g:{x0:0,x1:20,y0:0,y1:250,xs:2,ys:50,min:1,max:19,step:.5,start:4},a:-2,h:10,k:200,
+  hints:['The side parallel to the wall is (40 − 2x) m, so A = x(40 − 2x) = −2x² + 40x.','Take out −2: A = −2(x² − 20x).','Half of 20 is 10: add and subtract 10² = 100 inside the bracket.'],
+  sol:['A = x(40 − 2x) = −2x² + 40x','&nbsp;&nbsp;= −2(x² − 20x)','&nbsp;&nbsp;= −2(x² − 20x + 100 − 100)','&nbsp;&nbsp;= −2(x − 10)² + 200'],
+  end:'−2(x − 10)² ≤ 0, so A ≤ 200. The maximum area is <b>200 m²</b>, when x = <b>10</b>.',
+  draw:(s,v)=>{s.innerHTML='';const sc=9,L=20,T=60,w=40-2*v;el('line',{x1:10,x2:390,y1:T,y2:T,stroke:C.ink,'stroke-width':8},s);for(let i=14;i<390;i+=16)el('line',{x1:i,y1:T-4,x2:i+10,y2:T-16,stroke:C.ink,'stroke-width':2},s);
+   txt(s,200,T-24,'wall',{'text-anchor':'middle','font-size':17,'font-weight':700,'font-family':'system-ui,sans-serif'});el('rect',{x:L,y:T,width:w*sc,height:v*sc,fill:C.rect,stroke:C.rectb,'stroke-width':3},s);el('line',{x1:L,x2:L+w*sc,y1:T,y2:T,stroke:C.ink,'stroke-width':8},s);
+   txt(s,L+w*sc/2,T+v*sc+24,'40 − 2x = '+fmt(w),{'text-anchor':'middle','font-size':18,'font-weight':700,'font-style':'italic'});txt(s,L+w*sc+8,T+v*sc/2+6,'x = '+fmt(v),{'font-size':18,'font-weight':700,'font-style':'italic'})},vb:'0 0 400 300'},
+ {t:'Q2 直角三角形',mm:'max',unit:'cm²',
+  p:'The two shorter sides of a right-angled triangle have a total length of <b>12 cm</b>. One of them is <span class="m">x</span> cm. Let <span class="m">A</span> cm² be the area of the triangle.',
+  given:'A = '+FR(1,2)+'x(12 − x)',f:x=>x*(12-x)/2,g:{x0:0,x1:12,y0:0,y1:25,xs:1,ys:5,min:.5,max:11.5,step:.5,start:3},a:-.5,h:6,k:18,
+  hints:['Area = '+FR(1,2)+' × base × height = '+FR(1,2)+'x(12 − x).',FR(1,2)+'x(12 − x) = −'+FR(1,2)+'x² + 6x = −'+FR(1,2)+'(x² − 12x).','Half of 12 is 6: add and subtract 6² = 36 inside the bracket.'],
+  sol:['A = '+FR(1,2)+'x(12 − x) = −'+FR(1,2)+'x² + 6x','&nbsp;&nbsp;= −'+FR(1,2)+'(x² − 12x)','&nbsp;&nbsp;= −'+FR(1,2)+'(x² − 12x + 36 − 36)','&nbsp;&nbsp;= −'+FR(1,2)+'(x − 6)² + 18'],
+  end:'−'+FR(1,2)+'(x − 6)² ≤ 0, so A ≤ 18. The maximum area is <b>18 cm²</b>, when x = <b>6</b>.',
+  draw:(s,v)=>{s.innerHTML='';const sc=22,ox=150,oy=320,b=12-v;el('polygon',{points:`${ox},${oy} ${ox+v*sc},${oy} ${ox},${oy-b*sc}`,fill:C.rect,stroke:C.rectb,'stroke-width':3},s);
+   el('polyline',{points:`${ox+16},${oy} ${ox+16},${oy-16} ${ox},${oy-16}`,fill:'none',stroke:C.ink,'stroke-width':2},s);
+   txt(s,ox+v*sc/2,oy+24,'x = '+fmt(v),{'text-anchor':'middle','font-size':18,'font-weight':700,'font-style':'italic'});txt(s,ox-8,oy-b*sc/2,'12 − x = '+fmt(b),{'text-anchor':'end','font-size':18,'font-weight':700,'font-style':'italic'})},vb:'0 0 400 360'},
+ {t:'Q3 鐵線兩個正方形',mm:'min',unit:'cm²',
+  p:'A wire of length <b>48 cm</b> is cut into two pieces. Each piece is bent into a square. The side of one square is <span class="m">x</span> cm. Let <span class="m">A</span> cm² be the total area of the two squares.',
+  given:'A = x² + (12 − x)²',f:x=>x*x+(12-x)**2,g:{x0:0,x1:12,y0:0,y1:160,xs:1,ys:20,min:.5,max:11.5,step:.5,start:2},a:2,h:6,k:72,
+  hints:['The first square uses 4x cm of wire, so the other square has side (48 − 4x) ÷ 4 = (12 − x) cm.','A = x² + (12 − x)² = 2x² − 24x + 144 = 2(x² − 12x) + 144.','Half of 12 is 6: add and subtract 36 inside the bracket. Remember 2 × (−36) = −72.'],
+  sol:['A = x² + (12 − x)² = 2x² − 24x + 144','&nbsp;&nbsp;= 2(x² − 12x) + 144','&nbsp;&nbsp;= 2(x² − 12x + 36 − 36) + 144','&nbsp;&nbsp;= 2(x − 6)² − 72 + 144','&nbsp;&nbsp;= 2(x − 6)² + 72'],
+  end:'2(x − 6)² ≥ 0, so A ≥ 72. The minimum total area is <b>72 cm²</b>, when x = <b>6</b> (two equal squares).',
+  draw:(s,v)=>{s.innerHTML='';const sc=18,L=30,base=300,w=12-v;const tot=360,cut=L+tot*v/12;el('line',{x1:L,x2:cut,y1:40,y2:40,stroke:C.pt,'stroke-width':7},s);el('line',{x1:cut,x2:L+tot,y1:40,y2:40,stroke:C.curve,'stroke-width':7},s);
+   txt(s,(L+cut)/2,30,'4x',{'text-anchor':'middle','font-size':16,'font-style':'italic','font-weight':700});txt(s,(cut+L+tot)/2,30,'48 − 4x',{'text-anchor':'middle','font-size':16,'font-style':'italic','font-weight':700});
+   el('rect',{x:L,y:base-v*sc,width:v*sc,height:v*sc,fill:C.rect,stroke:C.pt,'stroke-width':3},s);el('rect',{x:L+v*sc+30,y:base-w*sc,width:w*sc,height:w*sc,fill:'#f7c6c9',stroke:C.curve,'stroke-width':3},s);
+   txt(s,L+v*sc/2,base+24,'x = '+fmt(v),{'text-anchor':'middle','font-size':17,'font-weight':700,'font-style':'italic'});txt(s,L+v*sc+30+w*sc/2,base+24,'12 − x = '+fmt(w),{'text-anchor':'middle','font-size':17,'font-weight':700,'font-style':'italic'})},vb:'0 0 420 340'},
+ {t:'Q4 長方形內的四邊形',mm:'min',unit:'cm²',
+  p:'ABCD is a rectangle with AB = <b>8 cm</b> and BC = <b>6 cm</b>. P, Q, R and S lie on AB, BC, CD and DA such that AP = BQ = CR = DS = <span class="m">x</span> cm, where 0 &lt; x &lt; 6. Let <span class="m">A</span> cm² be the area of PQRS.',
+  given:'A = 48 − x(6 − x) − x(8 − x)',f:x=>2*x*x-14*x+48,g:{x0:0,x1:6,y0:0,y1:50,xs:1,ys:10,min:.5,max:5.5,step:.1,start:1},a:2,h:3.5,k:23.5,
+  hints:['Area of PQRS = area of ABCD − area of the 4 corner triangles.','The triangles at A and C each have area '+FR(1,2)+'x(6 − x); those at B and D each have area '+FR(1,2)+'x(8 − x). So A = 48 − x(6 − x) − x(8 − x) = 2x² − 14x + 48.','2(x² − 7x) + 48: half of 7 is 3.5, so add and subtract 3.5² = 12.25.'],
+  sol:['A = 48 − x(6 − x) − x(8 − x) = 2x² − 14x + 48','&nbsp;&nbsp;= 2(x² − 7x) + 48','&nbsp;&nbsp;= 2(x² − 7x + 12.25 − 12.25) + 48','&nbsp;&nbsp;= 2(x − 3.5)² − 24.5 + 48','&nbsp;&nbsp;= 2(x − 3.5)² + 23.5'],
+  end:'2(x − 3.5)² ≥ 0, so A ≥ 23.5. The minimum area is <b>23.5 cm²</b>, when x = <b>3.5</b>.',
+  draw:(s,v)=>{s.innerHTML='';const sc=40,ox=50,oy=300,P=(x,y)=>[ox+x*sc,oy-y*sc],pt=p=>P(...p).join(' ');const A=[0,6],B=[8,6],Cc=[8,0],D=[0,0],Pp=[v,6],Qq=[8,6-v],Rr=[8-v,0],S=[0,v];
+   el('polygon',{points:[A,B,Cc,D].map(pt).join(' '),fill:C.tri,stroke:C.ink,'stroke-width':3},s);el('polygon',{points:[Pp,Qq,Rr,S].map(pt).join(' '),fill:C.rect,stroke:C.rectb,'stroke-width':3},s);
+   const lab=(p,t,dx,dy)=>{const[x,y]=P(...p);txt(s,x+dx,y+dy,t,{'font-size':19,'font-weight':700,'text-anchor':'middle'})};lab(A,'A',-12,-6);lab(B,'B',12,-6);lab(Cc,'C',12,18);lab(D,'D',-12,18);lab(Pp,'P',0,-8);lab(Qq,'Q',16,6);lab(Rr,'R',0,22);lab(S,'S',-16,6);
+   let[a,b]=P(v/2,6);txt(s,a,b-8,'x',{'text-anchor':'middle','font-size':17,'font-style':'italic','font-weight':700,fill:C.pt});[a,b]=P(8,6-v/2);txt(s,a+8,b+5,'x',{'font-size':17,'font-style':'italic','font-weight':700,fill:C.pt});
+   [a,b]=P(8-v/2,0);txt(s,a,b+20,'x',{'text-anchor':'middle','font-size':17,'font-style':'italic','font-weight':700,fill:C.pt});[a,b]=P(0,v/2);txt(s,a-8,b+5,'x',{'text-anchor':'end','font-size':17,'font-style':'italic','font-weight':700,fill:C.pt});
+   const c=P(4,3);txt(s,c[0],c[1]+7,'A = '+fmt(2*v*v-14*v+48),{'text-anchor':'middle','font-size':20,'font-weight':700,fill:C.rectb})},vb:'0 0 420 340'}];
+const QS=Q.map(()=>({a:false,b:false,hint:0,sol:false}));let cur=0;
+const num=s=>{s=String(s).trim().replace(/−/g,'-').replace(/\s/g,'').replace('½','0.5');if(!s)return NaN;if(/^-?\d+(\.\d+)?\/\d+(\.\d+)?$/.test(s)){const[a,b]=s.split('/');return +a/ +b}if(/^-?0?\.5$/.test(s))return +s;return Number(s)};
+const near=(a,b)=>Math.abs(a-b)<1e-6;
+function renderQS(){$('qsel').innerHTML=Q.map((q,i)=>`<button aria-selected="${i===cur}" class="${QS[i].a&&QS[i].b?'done':''}" data-q="${i}">${q.t}（${q.mm==='max'?'最大值':'最小值'}）</button>`).join('');
+ $('qsel').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{cur=+b.dataset.q;renderQS();renderQ()}))}
+let gq;
+function renderQ(){const q=Q[cur],S=QS[cur],word=q.mm==='max'?'maximum':'minimum';
+ $('qbox').innerHTML=`<div class="prob en">${q.p}</div>
+ <div class="ctrl"><label for="qx">x</label><input id="qx" type="range" min="${q.g.min}" max="${q.g.max}" step="${q.g.step}" value="${q.g.start}"><span class="v" id="qxv"></span></div>
+ <div class="read en" id="qr"></div>
+ <div class="two"><div class="panel"><p class="cap">圖形</p><svg id="qd" viewBox="${q.vb}"></svg></div><div class="panel"><p class="cap">Graph of A against x</p><svg id="qg" viewBox="0 0 420 360"></svg></div></div>
+ <div class="part en"><h3>(a) Express A in the form a(x − h)² + k.</h3>
+  <div class="fill">A = <input id="ia" inputmode="decimal" aria-label="a" value="${S.a?fmt(q.a):''}">(x − <input id="ih" inputmode="decimal" aria-label="h" value="${S.a?fmt(q.h):''}">)² + <input id="ik" inputmode="decimal" aria-label="k" value="${S.a?fmt(q.k):''}"></div>
+  <div class="note">分數可以輸入小數，例如 −0.5。</div>
+  <div class="chips" style="margin-top:8px"><button id="ca">檢查 (a)</button></div><div class="fb" id="fa">${S.a?'<span class="ok">✔ Correct!</span>':''}</div></div>
+ <div class="part en"><h3>(b) Find the ${word} area and the corresponding value of x.</h3>
+  <div class="fill">${word} area = <input id="iA" inputmode="decimal" aria-label="area" value="${S.b?fmt(q.k):''}"> ${q.unit}, &nbsp;when x = <input id="iX" inputmode="decimal" aria-label="x" value="${S.b?fmt(q.h):''}"></div>
+  <div class="chips" style="margin-top:8px"><button id="cb">檢查 (b)</button></div><div class="fb" id="fbb">${S.b?'<span class="ok">✔ Correct!</span>':''}</div></div>
+ <div class="chips" style="margin-top:14px"><button class="alt" id="hn">提示（${S.hint}/${q.hints.length}）</button><button class="alt" id="sl">顯示完整步驟</button><button class="alt" id="gc">顯示完整 graph</button></div>
+ <ol class="hints en" id="hl">${q.hints.slice(0,S.hint).map(h=>`<li>${h}</li>`).join('')}</ol>
+ <div id="solb" class="${S.sol?'':'hide'}"><div class="steps all">${q.sol.map((l,i)=>`<div class="${i===q.sol.length-1?'fin':''}">${l}</div>`).join('')}</div><div class="key en">${q.end}</div></div>`;
+ gq=Graph($('qg'),Object.assign({},q.g,{f:q.f,drag:v=>setq(v)}));if(S.sol||(S.a&&S.b)){gq.showCurve=true;gq.o.vertex=[q.h,q.k];gq.o.vlow=q.mm==='min'}
+ const setq=v=>{$('qx').value=v;$('qxv').textContent=fmt(v);gq.x=v;if(!gq.pts.includes(v))gq.pts.push(v);gq.draw();q.draw($('qd'),v);$('qr').innerHTML=`x = ${fmt(v)}: &nbsp;A = <b>${fmt(q.f(v))}</b> ${q.unit}`};
+ $('qx').addEventListener('input',e=>setq(+e.target.value));setq(q.g.start);
+ const reveal=()=>{gq.showCurve=true;gq.o.vertex=[q.h,q.k];gq.o.vlow=q.mm==='min';gq.draw()};
+ $('ca').addEventListener('click',()=>{const a=num($('ia').value),h=num($('ih').value),k=num($('ik').value);
+  [['ia',a,q.a],['ih',h,q.h],['ik',k,q.k]].forEach(([id,v,t])=>{$(id).classList.toggle('r',near(v,t));$(id).classList.toggle('w',!near(v,t))});
+  if(near(a,q.a)&&near(h,q.h)&&near(k,q.k)){S.a=true;$('fa').innerHTML='<span class="ok">✔ Correct!</span> Now use the vertex form for (b).';if(S.b)reveal();renderQS()}
+  else $('fa').innerHTML='<span class="bad">✘ Not yet.</span> '+(near(a,q.a)?'':'Check a (the number in front). ')+(near(h,q.h)?'':'Check h: (x − h)² = 0 when x = h. ')+(near(k,q.k)?'':'Check k (the constant).')});
+ $('cb').addEventListener('click',()=>{const A=num($('iA').value),x=num($('iX').value);$('iA').classList.toggle('r',near(A,q.k));$('iA').classList.toggle('w',!near(A,q.k));$('iX').classList.toggle('r',near(x,q.h));$('iX').classList.toggle('w',!near(x,q.h));
+  if(near(A,q.k)&&near(x,q.h)){S.b=true;$('fbb').innerHTML=`<span class="ok">✔ Correct!</span> The ${word} value is k, the y-coordinate of the vertex.`;reveal();renderQS()}
+  else if(near(A,q.h)&&near(x,q.k))$('fbb').innerHTML='<span class="bad">✘ Swapped!</span> The area is k (the y-coordinate); x is h (the x-coordinate).';
+  else $('fbb').innerHTML=`<span class="bad">✘ Not yet.</span> In a(x − h)² + k, the ${word} value is k, when x = h.`});
+ $('hn').addEventListener('click',()=>{if(S.hint<q.hints.length)S.hint++;$('hl').innerHTML=q.hints.slice(0,S.hint).map(h=>`<li>${h}</li>`).join('');$('hn').textContent=`提示（${S.hint}/${q.hints.length}）`});
+ $('sl').addEventListener('click',()=>{S.sol=true;$('solb').classList.remove('hide');reveal()});
+ $('gc').addEventListener('click',()=>{gq.showCurve=!gq.showCurve;gq.draw()});}
+renderQS();renderQ();
+</script>
+</body>
+</html>

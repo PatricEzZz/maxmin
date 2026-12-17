@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<script>window.PQ_T=true</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Parabola Quest（老師版）</title>
+<meta name="claude:search" content="An iPad group game introducing quadratic functions y = ax² + bx + c from zero, in four short stations plus a final challenge. Groups predict first, then test with sliders on a live graph; new words are introduced one at a time. Each station ends with a whole-class discussion: a PIN-protected teacher screen projects the questions, picks a random group to answer, keeps a star scoreboard and reveals the class code. Looks like a graph-paper mission console.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, playful, beginner-friendly — one short instruction at a time, lots of air
+   IDEA: a mission console bolted onto graph paper; the task bar sits where the eyes already are
+   PICTURE: the live graph, as large as the screen allows
+   COLOUR and TYPE: navy console, white paper, vermilion curve; yellow = to do, green = done, blue dashed = axis of symmetry, violet = class discussion only (never on the graph); Fredoka + Nunito
+   LAYOUT: task bar + graph left, one spacious action card right; stacks in portrait */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0c1322);--panel:light-dark(#ffffff,#16213a);--ink:light-dark(#14213d,#e8eefc);--muted:light-dark(#5b6782,#9aa7c4);--navy:#14213d;--paper:light-dark(#ffffff,#0f1a30);--grid:light-dark(#eef2f7,#1a2540);--grid2:light-dark(#d5dce8,#26355a);--axis:light-dark(#0a5bd6,#6aaeff);--xint:light-dark(#d47f00,#ffb340);--curve:#e4572e;--teal:#139c8f;--violet:#6a3fd0;--gold:#f2a516;--todo:#ffd23f;--ok:#1d9a5b;--bad:#d2384a;--line:light-dark(#d9e0ec,#2a3858)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.15;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.92em}.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .25em 1px}.fr>span:last-child{padding-top:1px}
+.qt{display:inline-block;font:700 13px Fredoka,Nunito,sans-serif;background:#14213d;color:#ffd23f;padding:2px 9px;border-radius:7px;margin-right:4px;vertical-align:2px;line-height:1.5}
+.big-eq{font-size:1.15em;margin:10px 0;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:8px max(2vw,12px);flex-wrap:wrap}
+header h1{font-size:22px;color:#fff}header h1 span{color:var(--gold)}
+.grp{font-weight:800;background:#ffffff1f;padding:4px 14px;border-radius:99px;font-size:17px}
+.code{display:flex;gap:6px;margin-left:auto}
+.code b{width:32px;height:36px;display:grid;place-items:center;border-radius:8px;background:#ffffff14;border:1.5px dashed #ffffff55;font-family:Fredoka;font-size:20px}
+.code b.on{background:var(--gold);border:0;color:var(--navy)}
+.stat{font-family:Fredoka;font-size:20px;white-space:nowrap}.stat small{font-family:Nunito;font-size:13px;opacity:.75;margin-right:4px}
+.late{color:#ff8a8a}
+.mb{background:#ffffff1f;color:#fff;width:48px;font-size:22px}
+</style>
+<header>
+  <h1>Parabola <span>Quest</span><span class="tpill" id="tpill" hidden>老師版</span></h1>
+  <div class="grp" id="grpName">組別</div>
+  <div class="code" id="code" aria-label="Code letters"></div>
+  <div class="stat"><small>分數</small><span id="score">0</span></div>
+  <div class="stat"><small>時間</small><span id="timer">30:00</span></div>
+  <button class="mb" id="menuBtn" aria-label="Teacher menu">⋯</button>
+</header>
+
+<style>
+.game{display:grid;grid-template-columns:auto minmax(380px,560px);justify-content:center;gap:22px;padding:14px max(2vw,12px)}
+.left{width:min(calc(100dvh - 236px),calc(100vw - 460px))}
+.left{display:flex;flex-direction:column;gap:12px;align-items:center}
+.bar{width:100%;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:16px;background:var(--todo);color:#14213d;font-weight:800;font-size:21px;line-height:1.3;min-height:70px;box-shadow:0 3px 0 #c9a200}
+.bar .tag{font:700 14px Fredoka;background:#14213d;color:var(--todo);padding:4px 10px;border-radius:8px;white-space:nowrap}
+.bar .tx{flex:1}
+.bar .arw{font-size:32px;animation:nudge 1s ease-in-out infinite}
+.bar .arw.d{display:none}
+.bar.done{background:var(--ok);color:#fff;box-shadow:0 3px 0 #11693c}.bar.done .tag{background:#fff;color:var(--ok)}
+.bar.stop{background:var(--violet);color:#fff;box-shadow:0 3px 0 #45268f}.bar.stop .tag{background:#fff;color:var(--violet)}
+.bar .nx{background:#fff;color:var(--ok);font-weight:800;font-size:20px;padding:0 22px;animation:glow 1.2s infinite}
+@keyframes nudge{50%{transform:translateX(8px)}}
+@keyframes glow{50%{box-shadow:0 0 0 6px #ffffff66}}
+.fig{position:relative;width:100%;touch-action:none;aspect-ratio:1;border-radius:18px;overflow:hidden;box-shadow:0 2px 0 var(--line),0 10px 30px #14213d1a;background:var(--paper)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.eqb{width:100%;text-align:center;background:var(--panel);border-radius:14px;padding:2px 16px;font:32px 'Times New Roman',serif;white-space:nowrap;overflow-x:auto;box-shadow:0 2px 0 var(--line)}
+.splash{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:0;background:color-mix(in srgb,var(--navy) 82%,transparent);color:#fff;z-index:3}
+.splash small{font:700 18px Fredoka;color:var(--todo)}.splash b{font:700 clamp(30px,4.5vw,48px) Fredoka;line-height:1.2}
+.splash.go{animation:spl 1.7s ease forwards}.splash.go b{animation:sb 1.7s ease}
+@keyframes spl{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}@keyframes sb{0%{transform:scale(.6)}18%{transform:scale(1.06)}28%{transform:none}}
+.card.in{animation:cin .45s ease}@keyframes cin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card.shake{animation:shk .45s}@keyframes shk{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.card.good .fb.ok{animation:okp .5s ease}@keyframes okp{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15)}100%{transform:none}}
+.plus{position:fixed;transform:translateX(-50%);font:700 24px Fredoka;color:var(--todo);text-shadow:0 2px 0 #14213d;pointer-events:none;z-index:20;animation:pl 1.3s ease forwards}
+@keyframes pl{0%{opacity:0;transform:translate(-50%,8px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,40px)}}
+#score.bump{display:inline-block;animation:bmp .5s}@keyframes bmp{40%{transform:scale(1.4);color:var(--todo)}}
+.bar{transition:background-color .35s,box-shadow .35s}.bar .tx{animation:cin .35s ease}
+.warn{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--bad);color:#fff;font-weight:800;padding:6px 16px;border-radius:99px;display:none;white-space:nowrap;font-size:16px}
+@media (max-width:980px){.game{grid-template-columns:minmax(0,1fr)}.left{width:min(100%,52vh);margin:0 auto}.bar .arw.r{display:none}.bar .arw.d{display:inline}}
+.tb{position:absolute;inset:0;z-index:2;display:none;background:var(--paper);user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+.tb .t{position:absolute;box-sizing:border-box;border:2.5px solid var(--ink);border-radius:4px;display:grid;place-items:center;font:italic 700 clamp(14px,2.4vw,24px) 'Times New Roman',serif;color:#14213d;transition:left .25s,top .25s,width .25s,height .25s,opacity .3s,transform .3s}
+.tb .sq{background:#b9d0f5}.tb .xs{background:#9fe0d6;cursor:grab}.tb .xs.drag{transition:none;z-index:5;box-shadow:0 8px 20px #0005;cursor:grabbing}
+.tb .u{font:800 clamp(11px,1.7vw,17px) Nunito;font-style:normal}.tb .pos{background:#ffd35c}.tb .neg{background:#ff8a80}
+.tb .gap{border:2.5px dashed var(--ink);background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--ink) 10%,transparent) 6px 12px);cursor:pointer}
+.tb .gap:hover{background:#fff1c2}.tb .tap{cursor:pointer}.tb .gone{opacity:0;transform:scale(.3)}
+.tb .zone{position:absolute;border:2.5px dashed var(--muted);border-radius:10px;font:700 clamp(11px,1.6vw,15px) Nunito;color:var(--muted);padding:4px 8px;box-sizing:border-box}
+.tb .lb{position:absolute;font:italic 700 clamp(14px,2.2vw,22px) 'Times New Roman',serif;color:var(--ink);transform:translate(-50%,-50%);white-space:nowrap}
+.tb .bsq{position:absolute;border:4px solid var(--axis);border-radius:6px;pointer-events:none;box-sizing:border-box}
+.tb .bigl{position:absolute;font:italic 800 clamp(16px,2.6vw,26px) 'Times New Roman',serif;color:var(--axis);transform:translate(-50%,0);background:var(--paper);padding:0 6px}
+.wk{background:var(--bg);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:19px;line-height:1.7}.wk .k{font:700 13px Fredoka;color:var(--muted)}
+.ph{font-size:19px;line-height:1.55;margin:0 0 12px;padding:10px 14px;border-left:5px solid var(--todo);background:color-mix(in srgb,var(--todo) 18%,transparent);border-radius:8px}
+.st2{font-weight:800;font-size:17px;margin:4px 0 12px}.st2 .bad{color:var(--bad)}.st2 .okc{color:var(--ok)}
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;padding-top:12px;border-top:3px dashed var(--ink)}.tbar .tl{font:700 13px Fredoka;background:var(--ink);color:var(--paper);padding:4px 10px;border-radius:8px}
+.tbar button{background:var(--ink);color:var(--paper);font-weight:800;font-size:16px;min-height:44px;padding:0 16px;border-radius:12px}
+.tin{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--paper);border:2px solid var(--ink);font-size:16px;line-height:1.5}.tin ol,.tin ul{margin:4px 0 8px;padding-left:22px}
+.tpill{font:700 13px Fredoka;background:var(--todo);color:#14213d;padding:4px 10px;border-radius:8px;margin-left:6px}
+.cpq{font-size:19px;line-height:1.6}.ben{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:12px 16px;margin:4px 0 12px}
+.ben .who{font:700 15px Fredoka;color:var(--muted);margin-bottom:6px}.feq{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--grid2)}
+.feq .fq{font:italic 700 24px 'Times New Roman',serif}.feq .fd{font-weight:800;font-size:16px;color:var(--muted)}.ben .cl{font-weight:800;font-size:19px;margin-top:8px}.bq{font-size:19px;line-height:1.6}
+.cpt{margin-top:14px}.pinrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.pinrow button{background:var(--ink);color:var(--paper);font-weight:800;font-size:16px;min-height:44px;padding:0 14px;border-radius:12px}
+.pinf{font-weight:800;font-size:16px;margin:4px 0}.pinf i{font-family:'Times New Roman',serif}
+</style>
+<main class="game">
+  <section class="left">
+    <div class="bar" id="bar"></div>
+    <div class="eqb" id="eq"></div>
+    <div class="fig"><canvas id="cv"></canvas><div class="tb" id="tb"></div><div class="splash" id="splash"></div><div class="warn" id="warn">a = 0 → a straight line, NOT a parabola!</div></div>
+  </section>
+  <section class="side"><div class="card" id="card"></div><div class="legend" id="legend"></div></section>
+</main>
+
+<style>
+.side{display:flex;flex-direction:column;gap:14px;align-self:start;width:100%}
+.legend{background:var(--panel);border-radius:18px;padding:14px 20px;box-shadow:0 2px 0 var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;font-size:16px;font-weight:700}.legend:empty{display:none}.legend .lt{width:100%;font:700 13px Fredoka;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:8px}.legend i{display:inline-block;width:14px;height:14px;border-radius:50%}.legend i.ln{width:26px;height:0;border-radius:0;border-top:4px solid}.legend i.dl{width:26px;height:0;border-radius:0;border-top:4px dashed}
+.card{background:var(--panel);border-radius:18px;padding:22px 24px;box-shadow:0 2px 0 var(--line);align-self:start}
+.lvl{font-size:14px;font-weight:800;color:var(--teal)}
+.card h2{font-size:26px;margin:4px 0 12px}
+.dots{display:flex;gap:6px;margin-bottom:20px}.dots i{height:7px;flex:1;border-radius:9px;background:var(--line)}.dots i.d{background:var(--ok)}.dots i.c{background:var(--gold)}
+.q{font-size:21px;line-height:1.55;margin:0 0 18px}.q b{color:var(--curve)}
+.pre{display:inline-block;font:700 14px Fredoka;background:var(--navy);color:var(--todo);padding:3px 10px;border-radius:8px;margin-bottom:8px}
+.word{background:color-mix(in srgb,var(--todo) 28%,transparent);border-radius:16px;padding:16px 18px;margin-bottom:18px;font-size:20px;line-height:1.7}
+.word .nw{font:700 13px Fredoka;color:var(--muted)}.word h3{font-size:32px;color:var(--curve);margin:2px 0 10px}
+.sl{display:grid;grid-template-columns:30px 52px minmax(0,1fr) 52px 52px;align-items:center;gap:8px;padding:8px 10px;border-radius:16px;margin:8px 0;border:3px solid transparent}
+.sl.act{border-color:var(--todo);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--todo) 40%,transparent)}}
+.sl .nm{font:italic 700 30px 'Times New Roman',serif;text-align:center}
+.sl button{background:var(--bg);color:var(--ink);font-size:28px;font-weight:800;min-height:52px}
+.sl .val{font:600 23px Fredoka;text-align:right}
+input[type=range]{width:100%;height:52px;accent-color:var(--curve)}
+.sl[data-k=b] input{accent-color:var(--violet)}.sl[data-k=c] input{accent-color:var(--teal)}
+.try{background:var(--bg);border-radius:16px;padding:10px 12px 6px;margin:0 0 22px}.alab{font:700 14px Fredoka;color:var(--muted);margin:0 0 8px;letter-spacing:.02em}.try .lab{font-weight:800;color:var(--teal);font-size:15px;margin:2px 6px}.try .sl{background:var(--panel)}
+.fix{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.fix span{background:var(--bg);color:var(--muted);border-radius:99px;padding:3px 14px;font-weight:700;font-size:15px}
+.opts{display:grid;gap:10px}
+.opts button{background:var(--bg);color:var(--ink);text-align:left;padding:12px 16px;font-weight:700;border:2px solid var(--line);font-size:20px}
+.opts button.no{border-color:var(--bad);color:var(--bad);opacity:.6}.opts button.yes{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opts button.pick{border-color:var(--navy);background:color-mix(in srgb,var(--todo) 35%,transparent)}
+.inp{display:flex;gap:10px}.inp input{flex:1;font:700 24px Fredoka;padding:6px 14px;border-radius:14px;border:3px solid var(--todo);background:var(--paper);color:var(--ink);min-height:54px}
+.go{background:var(--navy);color:#fff;font-weight:800;padding:0 22px}
+:root[data-theme=dark] .go{background:var(--gold);color:var(--navy)}
+.fb{margin-top:14px;font-weight:800;font-size:19px;min-height:1.4em}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.ex{background:color-mix(in srgb,var(--teal) 12%,transparent);border-left:5px solid var(--teal);padding:10px 14px;border-radius:10px;margin-top:12px;font-size:19px}
+.row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.hint{background:transparent;color:var(--muted);font-weight:800;border:2px dashed var(--line);padding:0 16px;font-size:16px}
+.hintTxt{margin-top:10px;color:var(--violet);font-weight:700}
+.next{background:var(--ok);color:#fff;font-weight:800;padding:0 24px;font-size:21px;flex:1;min-height:58px;animation:glow2 1.2s infinite}
+@keyframes glow2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 35%,transparent)}}
+.live{font-weight:700;color:var(--muted);font-size:16px;margin-top:8px}
+.cp{background:color-mix(in srgb,var(--violet) 10%,transparent);border:3px solid var(--violet);border-radius:18px;padding:18px 20px}
+.cp h3{color:var(--violet);font-size:26px}.cp .sub{font-weight:800;margin:4px 0 12px}
+.cp ol{margin:0 0 12px;padding-left:24px;font-size:20px;line-height:1.6}.cp li{margin-bottom:8px}
+.cp .sw{background:var(--panel);border-radius:12px;padding:8px 12px;font-size:16px;font-weight:700}
+.tbtn{background:var(--violet);color:#fff;font-weight:800;font-size:19px;flex:1;min-height:56px}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;background:#0c1322e6;display:none;place-items:center;padding:16px;z-index:9}
+.ov.show{display:grid}
+.box{background:var(--panel);color:var(--ink);border-radius:24px;padding:30px;max-width:640px;width:100%;text-align:center;max-height:94vh;overflow:auto}
+.box h2{font-size:clamp(30px,5vw,44px)}
+.big{font:700 86px/1 Fredoka;color:var(--navy);background:var(--gold);width:120px;height:120px;border-radius:24px;display:grid;place-items:center;margin:20px auto;animation:pop .5s ease}
+@keyframes pop{from{transform:scale(.3) rotate(-20deg)}to{transform:none}}
+.box input{font:700 22px Nunito;padding:12px 14px;border-radius:14px;border:2px solid var(--line);width:100%;margin:14px 0;background:var(--paper);color:var(--ink)}
+.box .go{font-size:21px;padding:0 30px;min-height:56px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0;text-align:left}
+.how div{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:16px;font-weight:700;line-height:1.45}
+.how i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font:600 16px Fredoka;margin-bottom:8px;font-style:normal}
+.how .y,.how .g,.how .v{display:block;border-radius:8px;padding:4px 8px;margin-bottom:8px;font-size:13px}
+.how .y{background:var(--todo);color:#14213d}.how .g{background:var(--ok);color:#fff}.how .v{background:var(--violet);color:#fff}
+@media(max-width:600px){.how{grid-template-columns:1fr}}
+.wordx{font:700 clamp(36px,8vw,60px) Fredoka;letter-spacing:.18em;color:var(--curve);margin:10px 0}
+.keys{text-align:left;background:var(--bg);border-radius:14px;padding:14px 18px 14px 38px;margin:16px 0;line-height:1.7}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}.cf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.tv{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:18px max(3vw,14px)}
+.tvin{max-width:1200px;margin:0 auto}.tvh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tvh h2{font-size:34px}
+.tvp{font-size:17px;max-width:70ch}
+.tvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin:14px 0}
+.tvc{background:var(--panel);border-radius:18px;padding:18px 20px;border-top:6px solid var(--violet);font-size:16px;line-height:1.5}
+.tvc h3{font-size:24px;margin:2px 0 10px}.tvc h4{font:700 14px Fredoka;color:var(--violet);margin:12px 0 4px}.tvc ol,.tvc ul{margin:0;padding-left:20px}.tvc p{margin:0}
+.codes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.codes div{border-radius:12px;padding:8px;text-align:center;font:700 26px Fredoka;letter-spacing:.08em}
+.codes small{display:block;font:800 12px Nunito;letter-spacing:0}.k1{background:var(--ok);color:#fff}.k2{background:var(--gold);color:var(--navy)}.k3{background:var(--bg);color:var(--ink)}
+.gnum{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.gnum button{width:54px;background:var(--bg);color:var(--ink);font:700 22px Fredoka;border:3px solid transparent}.gnum button.on{border-color:var(--navy);background:var(--todo);color:#14213d}
+.tvtabs{display:flex;gap:8px;flex-wrap:wrap}.tvtabs button{background:var(--panel);color:var(--ink);font-weight:800;padding:0 16px;border:2px solid var(--line)}.tvtabs button.on{background:var(--violet);color:#fff;border-color:var(--violet)}
+.tvmain{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin:18px 0}
+@media(max-width:900px){.tvmain{grid-template-columns:minmax(0,1fr)}}
+.tvq{background:var(--panel);border-radius:20px;padding:26px 30px;border-top:8px solid var(--violet)}.tvq ol{font-size:clamp(24px,2.6vw,34px);line-height:1.45;padding-left:36px;margin:14px 0}.tvq li{margin-bottom:14px}
+.ccode{margin-top:16px;background:var(--navy);color:var(--todo);border-radius:18px;text-align:center;font:700 72px Fredoka;letter-spacing:.2em;padding:10px}.ccode small{display:block;font:800 16px Nunito;letter-spacing:0;color:#fff}
+.tvp2{background:var(--panel);border-radius:20px;padding:22px}
+.slot{font:700 clamp(40px,5vw,64px) Fredoka;text-align:center;background:var(--bg);border-radius:18px;padding:22px 8px;margin-bottom:12px;color:var(--violet)}.slot.spin{color:var(--muted)}
+.gs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.gc{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:4px 6px 4px 12px;font-size:16px}.gc b{flex:1}.gc span{color:var(--gold);font-size:15px}.gc button{min-height:40px;padding:0 10px;background:var(--panel);color:var(--ink);font-weight:800}
+.gc.used{opacity:.55}.gc.hot{outline:3px solid var(--violet);opacity:1}
+.tset{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap;font-weight:800}.tset button{background:var(--bg);color:var(--ink);padding:0 14px;font-weight:800}
+.aw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:700 15px Nunito;color:var(--muted);margin:6px 0 2px}.aw input{width:52px;font:700 22px Fredoka;text-align:center;border:2px solid var(--line);border-radius:10px;min-height:44px;background:var(--paper);color:var(--ink)}.aw input.err{border-color:var(--bad)}
+.aw button{min-height:44px;padding:0 14px;font-weight:800;background:var(--ok);color:#fff}.aw button[data-p="20"]{background:var(--gold);color:var(--navy)}
+.acode{font:600 18px Nunito;background:var(--bg);border-radius:10px;padding:4px 12px;margin-top:4px;display:inline-block}.acode b{font:700 24px Fredoka;letter-spacing:.1em;color:var(--violet)}
+.tvn{background:var(--panel);border-radius:16px;padding:14px 20px;font-size:16px}.tvn summary{font-weight:800;cursor:pointer;color:var(--violet);min-height:32px}.tvn h4{font:700 14px Fredoka;color:var(--violet);margin:12px 0 4px}
+.exw{position:fixed;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column}
+.exh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(2vw,12px);background:var(--navy);color:#fff;font-size:18px}.exh span{opacity:.8;font-size:15px}.exh .go{background:var(--ok);color:#fff;min-height:48px}
+.exw iframe{flex:1;border:0;width:100%}
+.mnu{display:grid;gap:10px;margin-top:18px}.mnu button{background:var(--bg);color:var(--ink);font-weight:800}
+.pin{font:700 40px Fredoka;letter-spacing:.4em;min-height:56px;margin:10px 0}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center;margin:10px 0}
+.pad button{background:var(--bg);color:var(--ink);font:700 26px Fredoka;min-height:64px}
+.rate{display:grid;gap:10px;margin-top:16px}.rate button{font-weight:800;font-size:19px;min-height:56px}
+.r1{background:var(--ok);color:#fff}.r2{background:var(--gold);color:var(--navy)}.r3{background:var(--bg);color:var(--ink)}
+</style>
+<span id="probe" style="display:none"></span>
+<div class="ov" id="ov"><div class="box" id="ovBox"></div></div>
+
+<script>
+{
+const PIN='2468';const TEACHER=!!window.PQ_T,SKEY=TEACHER?'pq3t':'pq3';
+const LET='TOP'.split('');
+/* kinds: l new word · p predict (no wrong answer) · s slider task · m multiple choice · i type a number · cp teacher checkpoint
+   intro: graph feature switched on from this step onward (v vertex, y y-intercept, x x-intercepts, ax axis); hl: graph feature that pulses */
+const QT=t=>`<span class="qt">${t}</span> `;
+const FR=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const M=[
+{t:'Parabolas around us',lv:'熱身',labels:['v'],set:{a:-0.2,b:0.4,c:7.8},lock:['a','b','c'],steps:[
+ {k:'l',w:'A basketball shot',scene:'ball',q:'The path of a basketball is a curve called a <b>parabola</b>.<br>（看看籃球怎樣飛）'},
+ {k:'s',keys:['x'],tx0:-6,scene:'ball',q:'沿着路線拖動黑點。<br>找出籃球在哪裏<b>最高</b>。',ok:()=>eq(G.tx||0,1),live:()=>`Point at x = ${f(G.tx||0)}`,h:'Watch the y-coordinate. Where does it stop increasing?',ex:'At x = 1, the ball reaches its highest point (1, 8).'},
+ {k:'l',w:'Vertex · maximum point',intro:'v',hl:'v',scene:'ball',q:'The point where the curve <b>turns</b> is called the <b>vertex</b>.<br>This curve opens <b>downwards</b> ∩, so the vertex is the <b>maximum point</b>.<br>Its y-coordinate, 8, is the <b>maximum value</b> of y.'},
+ {k:'s',keys:['x'],tx0:4,set:{a:0.15,b:0,c:-6},scene:'ramp',q:'這是一條滑板 U 型台。<br>把黑點拖到滑板台的<b>最低</b>點。',ok:()=>eq(G.tx||0,0),live:()=>`Point at x = ${f(G.tx||0)}`,h:'Where is the y-coordinate smallest?',ex:'The lowest point is (0, −6).'},
+ {k:'l',w:'Minimum point',hl:'v',scene:'ramp',q:'This curve opens <b>upwards</b> ∪, so the vertex is the <b>minimum point</b>.<br>Its y-coordinate, −6, is the <b>minimum value</b> of y.'}]},
+{t:'Maximum or minimum?',lv:'第 1 站',noMM:true,labels:['v'],set:{a:-2,b:0,c:3},lock:['a','b','c'],steps:[
+ {k:'m',tx0:-2,tq:'由左至右移動黑點。<br>Does y go up and then down, or down and then up?',live:()=>{const t=G.tx||0;return `x = ${f(t)}:  y = −2(${f(t)})² + 3 = ${f(-2*t*t+3)}`},q:'y = −2x² + 3.<br>Is the vertex a <b>maximum point</b> or a <b>minimum point</b>?',o:['maximum point','minimum point'],ans:0,ex:'a = −2 &lt; 0: the graph opens downwards, so the vertex is the maximum point.'},
+ {k:'i',tq:'移動黑點。<br>What is the greatest value of y you can find?',live:()=>{const t=G.tx||0;return `x = ${f(t)}:  y = ${f(-2*t*t+3)}`},q:'For y = −2x² + 3, the <b>maximum value</b> of y is ?',ans:3,h:'Read the y-coordinate of the vertex.',ex:'Maximum value 3, when x = 0.'},
+ {k:'m',set:{a:3,b:0,c:-5},tx0:2,tq:'移動黑點。<br>Can y be smaller than −5? Can y be very large?',live:()=>{const t=G.tx||0;return `x = ${f(t)}:  y = 3(${f(t)})² − 5 = ${f(3*t*t-5)}`},q:'For y = 3x² − 5, y has a …',o:['maximum value −5','minimum value −5','minimum value 3'],ans:1,ex:'a = 3 &gt; 0: the graph opens upwards, so the vertex (0, −5) is the minimum point.'}]},
+{t:'The vertex form',lv:'第 2 站',labels:['v'],vf:true,decomp:true,setV:{a:1,h:0,k:0},lock:['a'],steps:[
+ {k:'l',w:'Start from y = x²',q:'For y = x², we know x² ≥ 0.<br>The smallest value of y is 0, when x = 0.<br>So the vertex of y = x² is <b>(0, 0)</b>.<br>What about other quadratic functions?'},
+ {k:'s',keys:['x'],tx0:7,setV:{a:1,h:3,k:2},hideV:true,q:'y = (x − 3)² + 2 has two parts: <b>(x − 3)²</b> and <b>2</b>.<br>拖動滑板人，找出<b>最低</b>點。',ok:()=>eq(G.tx||0,3),live:()=>{const t=G.tx||0,q=(t-3)*(t-3);return `x = ${f(t)}:  (${f(t)} − 3)² + 2 = ${f(q)} + 2 = ${f(q+2)}`},h:'The orange bar shows the value of (x − 3)². When is it 0?',ex:'(x − 3)² can never be negative. It is 0 only when x = 3. So the smallest value of y is 0 + 2 = 2, and the minimum point is <b>(3, 2)</b>.'},
+ {k:'m',setV:{a:1,h:5,k:1},labels:[],try:['x'],hideV:true,tx0:3,tq:'移動滑板人。<br>Where does the orange bar become 0?',live:()=>{const t=G.tx||0;const q=(t-5)*(t-5);return `x = ${f(t)}:  (${f(t)} − 5)² + 1 = ${f(q)} + 1 = ${f(q+1)}`},q:'For y = (x − 5)² + 1, the minimum point is…',o:['(5, 1)','(−5, 1)','(1, 5)'],ans:0,ex:'(x − 5)² = 0 when x = 5. Then y = 0 + 1 = 1.'},
+ {k:'m',setV:{a:1,h:-4,k:-3},labels:[],try:['x'],hideV:true,tx0:-1,tq:'移動滑板人，留意 (x + 4)² 的值。',live:()=>{const t=G.tx||0;return `x = ${f(t)}:  (${f(t)} + 4)² = ${f((t+4)*(t+4))}`},q:'For y = (x + 4)² − 3, which value of x makes (x + 4)² = 0?',o:['x = 4','x = −4','x = −3'],ans:1,ex:'x + 4 = 0 when x = −4. So the minimum point is (−4, −3).'},
+ {k:'l',w:'Vertex form',q:'A quadratic function written as<div class="big-eq">y = a(x − h)² + k</div>is in <b>vertex form</b>. Its vertex is <b>(h, k)</b>, because (x − h)² = 0 when x = h.'},
+ {k:'s',keys:['a'],setV:{a:1,h:3,k:2},q:'Change <b>a</b> in y = a(x − 3)² + 2.<br>Make the vertex a <b>maximum point</b>.',ok:()=>G.V.a<0,h:'What is the sign of a(x − 3)² when a is negative?',ex:'If a &lt; 0, then a(x − 3)² ≤ 0, so y ≤ 2: the vertex (3, 2) is the maximum point.'},
+ {k:'m',setV:{a:2,h:-1,k:5},labels:[],try:['x'],hideV:true,tx0:0,tq:'移動滑板人，驗證你的答案。',live:()=>{const t=G.tx||0;const q=(t+1)*(t+1);return `x = ${f(t)}:  2(${f(t)} + 1)² + 5 = 2 × ${f(q)} + 5 = ${f(2*q+5)}`},q:'The vertex of y = 2(x + 1)² + 5 is…',o:['(1, 5)','(−1, 5)','(−1, −5)'],ans:1,ex:'x + 1 = 0 when x = −1, and then y = 5.'},
+ {k:'cp',setV:{a:2,h:1,k:3},try:['a','h','k'],noX:true,pin:true,lay:'ben',ask:[`<div class="ben"><div class="who">Ben says:</div>
+  <div class="feq"><span class="fq">y = 2(x − 1)² + 3</span><span class="fd">opens upwards</span></div>
+  <div class="feq"><span class="fq">y = 3 − (x − 1)²</span><span class="fd">opens downwards</span></div>
+  <div class="cl">“So their graphs <u>never meet</u>.”</div></div>
+  <div class="bq"><b>Do you agree?</b> If the graphs meet, where do they meet?<br>Explain using (x − 1)² ≥ 0.</div>`],
+  look:['Disagree. 2(x − 1)² ≥ 0, so the first function has y ≥ 3. (x − 1)² ≥ 0, so the second has y ≤ 3. Both equal 3 only when (x − 1)² = 0, i.e. x = 1. The graphs meet at exactly one point, (1, 3): the minimum point of one is the maximum point of the other'],
+  probe:['Change the first function to y = 2(x − 1)² + 4. Do the graphs meet now?  (No: one has y ≥ 4, the other y ≤ 3)','Write down another quadratic function whose graph meets y = 3 − (x − 1)² only at (1, 3).  (any y = a(x − 1)² + 3 with a &gt; 0)'],
+  watch:'Thinking that graphs opening in opposite directions can never meet.',code:'0'}]},
+{t:'Completing the square',lv:'第 3 站',labels:['v'],set:{a:1,b:6,c:5},lock:['a','b','c'],steps:[
+ {k:'l',w:'Completing the square',scene:'tiles',q:'y = x² + 6x + 5 does not show the vertex directly.<br>x² + 6x is a square with a <b>corner missing</b>.<br>Adding 9 completes the square:<div class="big-eq">x² + 6x + 9 = (x + 3)²</div>'},
+ {k:'b',b:6,c:5,pts:20,q:'用 tiles 砌出 y = x² + 6x + 5，砌成一個 <b>perfect square</b>！'},
+ {k:'b',b:4,c:1,pts:20,set:{a:1,b:4,c:1},q:'到你了：砌出 y = x² + 4x + 1，並 complete the square。'},
+ {k:'i',noTry:true,set:{a:1,b:8,c:16},hideV:true,q:'這次沒有 tiles！<br>x² + 8x + 16 = (x + <b>?</b>)²',ans:4,h:'Split 8x into two equal parts. How long is each side of the corner?',ex:'8x = 4x + 4x, and the corner is 4 × 4 = 16. So x² + 8x + 16 = (x + 4)².'},
+ {k:'m',set:{a:1,b:6,c:5},labels:[],hideV:true,tx0:-1,tq:'把黑點移到最低點驗證。',live:()=>{const t=G.tx||0;return `x = ${f(t)}:  y = ${f(t*t+6*t+5)}`},q:'So the vertex of y = x² + 6x + 5 is…',o:['(3, −4)','(−3, −4)','(−3, 4)'],ans:1,ex:'y = (x + 3)² − 4 = (x − (−3))² + (−4), so the minimum point is (−3, −4).'},
+ {k:'i',set:{a:-1,b:4,c:1},scene:'ball',labels:[],hideV:true,tx0:0,tq:'沿着路線移動籃球。<br>What is the greatest height?',live:()=>{const t=G.tx||0;return `x = ${f(t)}:  height y = ${f(-t*t+4*t+1)}`},q:'回到籃球！<br>The height of a ball is y = −x² + 4x + 1.<br>y = −(x² − 4x) + 1 = −(x − 2)² + <b>?</b>',ans:5,h:'−(x² − 4x + 4 − 4) + 1 = −(x − 2)² + 4 + 1',ex:'y = −(x − 2)² + 5. The maximum point is (2, 5), so the <b>maximum height</b> is 5.'},
+ {k:'cp',set:{a:1,b:0,c:0},try:['b','c'],noX:true,ask:[`<div class="ben"><div class="who">Challenge:</div>
+  <div class="feq"><span class="fq">y = x² + bx + c</span><span class="fd">vertex (2, −3)</span></div>
+  <div class="cl">Find the values of b and c.</div></div>
+  <div class="bq"><b>Explain</b> how you found b and c using completing the square.<br>Can you find b and c <u>without</u> trial and error?</div>`],
+  look:['Work backwards: the vertex form is y = (x − 2)² − 3 = x² − 4x + 4 − 3 = x² − 4x + 1, so b = −4 and c = 1. In general, x² + bx + c = (x + '+FR('b','2')+')² + c − ('+FR('b','2')+')², so the vertex is at x = −'+FR('b','2')+'. Then −'+FR('b','2')+' = 2 gives b = −4, and c − 4 = −3 gives c = 1'],
+  probe:['Is there another function y = x² + bx + c with vertex (2, −3)?  (No: b and c are fixed by the vertex)','For y = x² + bx + c, write the x-coordinate of the vertex in terms of b.  (x = −'+FR('b','2')+')'],
+  watch:'Sign errors (b = 4), or taking c = −3 without subtracting ('+FR('b','2')+')².',code:'0'}]}
+];
+const $=id=>document.getElementById(id);
+const eq=(x,y)=>Math.abs(x-y)<1e-6;
+const f=v=>{let r=Math.round(v*100)/100;if(Object.is(r,-0))r=0;return(r<0?'−':'')+Math.abs(r)};
+const RNG={a:[-5,5,.1],b:[-10,10,.5],c:[-10,10,.5],x:[-10,10,.5],g:[-10,10,.5],h:[-8,8,.5],k:[-8,8,.5]};
+const fromV=v=>({a:v.a,b:Math.round(-2*v.a*v.h*1e6)/1e6,c:Math.round((v.a*v.h*v.h+v.k)*1e6)/1e6});
+const isV=k=>mis().vf&&'ahk'.includes(k);
+const val=k=>k==='x'?(G.tx||0):k==='g'?(G.gx||0):isV(k)?G.V[k]:G.P[k];
+const tryKeys=s=>{if(s.noTry)return[];const k=(s.try||free()).slice();if(s.k!=='l'&&s.k!=='p'&&s.k!=='s'&&!s.noX&&!k.includes('x'))k.push('x');return k.length?k:['x']};
+let SKX=null,SKD=1;
+let G={group:'',m:0,s:0,score:0,start:0,done:false,wrong:0,hint:false,solved:false,pred:null,P:{a:1,b:0,c:0}};
+let T={lo:0,hi:0,trail:[]},picked=[];
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(G))}catch(e){}};
+const P=()=>G.P,mis=()=>M[G.m],st=()=>mis().steps[G.s];
+const base=()=>mis().vf?['a','h','k']:['a','b','c'];
+const free=()=>st().keys||base().filter(k=>!(st().lock||mis().lock||[]).includes(k));
+function feat(){const s=new Set();M.forEach((m,mi)=>m.steps.forEach((x,si)=>{if(x.intro&&(mi<G.m||(mi===G.m&&si<=G.s)))s.add(x.intro)}));return s}
+
+$('code').innerHTML=LET.map(()=>'<b></b>').join('');
+let GH=[],SP=null,GL=null,lastGh=0;
+function setK(k,v){TW=null;if(k!=='x'&&k!=='g'){const nw=performance.now();if(nw-lastGh>70){GH.push({p:{...G.P},t:nw});lastGh=nw;if(GH.length>14)GH.shift()}}const[lo,hi,stp]=RNG[k];v=Math.min(hi,Math.max(lo,Math.round(v/stp)*stp));if(k==='x'||k==='g'){const vv=Math.round(v*100)/100;if(k==='x')G.tx=vv;else G.gx=vv;document.querySelectorAll(`.sl[data-k=${k}]`).forEach(r=>{r.querySelector('input').value=vv;r.querySelector('.val').textContent=f(vv)});dirty=true;const lv=document.querySelector('.live');if(lv&&st().live)lv.textContent=st().live();autoCheck();return}if(isV(k)){G.V[k]=Math.round(v*100)/100;G.P=fromV(G.V)}else G.P[k]=Math.round(v*100)/100;
+ if(st().trail){T.lo=Math.min(T.lo,G.P.b);T.hi=Math.max(T.hi,G.P.b);if(G.P.a)T.trail.push([-G.P.b/(2*G.P.a),G.P.c-G.P.b*G.P.b/(4*G.P.a)])}
+ document.querySelectorAll('.sl').forEach(r=>{const kk=r.dataset.k;r.querySelector('input').value=val(kk);r.querySelector('.val').textContent=f(val(kk))});
+ refresh();autoCheck()}
+
+function term(k,v,first){if(eq(k,0))return'';const m=Math.abs(k),co=(eq(m,1)&&v)?'':f(m);return(first?(k<0?'−':''):(k<0?' − ':' + '))+co+v}
+function eqn({a,b,c}){let s='',first=true;for(const[k,v]of[[a,'<i>x</i>²'],[b,'<i>x</i>'],[c,'']]){const t=term(k,v,first);if(t){s+=t;first=false}}return'<i>y</i> = '+(s||'0')}
+
+function eqnV({a,h,k}){const co=eq(a,1)?'':eq(a,-1)?'−':f(a);const xh=eq(h,0)?'<i>x</i>':`(<i>x</i> ${h>0?'−':'+'} ${f(Math.abs(h))})`;let t=eq(a,0)?'':co+xh+'²';const kk=eq(k,0)?'':(t?(k>0?' + ':' − ')+f(Math.abs(k)):f(k));return '<i>y</i> = '+((t+kk)||'0')}
+function refresh(){
+ if(!G.V)G.V={a:1,h:0,k:0};const p=P();$('eq').innerHTML=st().scene==='pts'?'<span style="font-family:Nunito;font-size:20px;font-weight:800">神秘 parabola：equation 未知</span>':mis().vf?eqnV(G.V):eqn(p);
+ $('warn').style.display=eq(p.a,0)?'block':'none';
+ $('score').textContent=G.score;
+ [...$('code').children].forEach((b,i)=>{const on=i<G.m-1||G.done;b.textContent=on?LET[i]:'';b.classList.toggle('on',on)});
+ $('grpName').textContent=G.group||'組別';
+ const lv=document.querySelector('.live');if(lv&&st().live)lv.textContent=st().live();
+ const Fx=feat(),it=[['curve','<i class="ln" style="border-color:var(--curve)"></i>parabola']];
+ if(Fx.has('v'))it.push(['v','<i style="background:var(--curve)"></i>vertex']);
+ if(Fx.has('y'))it.push(['y','<i style="background:var(--teal)"></i>y-intercept']);
+ if(Fx.has('x'))it.push(['x','<i style="background:var(--xint)"></i>x-intercepts']);
+ if(Fx.has('ax'))it.push(['ax','<i class="dl" style="border-color:var(--axis)"></i>axis of symmetry']);
+ $('legend').innerHTML=G.start?'<div class="lt">圖上顯示</div>'+it.map(([,h])=>`<span>${h}</span>`).join(''):'';
+ renderBar();dirty=true}
+
+const strip=h=>h.replace(/<br>/g,' ');
+function renderBar(){const real=$('bar'),bar={className:'bar',innerHTML:''};try{renderBar0(bar)}finally{const k=bar.className+'|'+bar.innerHTML;if(real.dataset.k!==k){real.dataset.k=k;real.className=bar.className;real.innerHTML=bar.innerHTML;$('barNext')?.addEventListener('click',next)}}}
+function renderBar0(bar){const s=st();
+ const arrows='<span class="arw r">→</span><span class="arw d">↓</span>';
+ if(G.done){bar.className='bar done';bar.innerHTML='<span class="tag">完成</span><span class="tx">給老師看看！</span>';return}
+ if(G.solved){bar.className='bar done';bar.innerHTML=`<span class="tag">完成</span><span class="tx">${s.k==='l'?'明白了！':s.k==='p'?'現在驗證一下！':'做得好！'}</span><button class="nx" id="barNext">下一步 →</button>`;return}
+ if(s.k==='cp'){bar.className='bar stop';bar.innerHTML='<span class="tag">停</span><span class="tx">全班討論！準備好你們的答案。</span>';return}
+ bar.className='bar';
+ const tx={s:strip(s.q),l:`新詞語：「${s.w}」。留意圖像！`,p:'先一起決定，再按一個答案。',m:'先在圖上試試，討論後再按一個答案。',b:'拖動和按 tiles，砌出 perfect square。',i:s.noTry?'計算後輸入答案。':'先在圖上試試，計算後輸入答案。'}[s.k];
+ bar.innerHTML=`<span class="tag">${s.k==='l'?'新詞語':s.k==='p'?'預測':'到你了'}</span><span class="tx">${tx}</span>${arrows}`}
+
+let FX=null,TW=null,dirty=true;
+const ease=u=>u<0?0:u>1?1:u<.5?2*u*u:1-2*(1-u)*(1-u);
+function Dp(){if(!TW)return P();const u=ease((performance.now()-TW.t0)/700);if(u>=1){TW=null;return P()}
+ const o={};for(const k of'abc')o[k]=TW.from[k]+(G.P[k]-TW.from[k])*u;return o}
+let lastD={a:1,b:0,c:0};
+function frame(){const s=st();if(s.scene)dirty=true;if(GH.length&&performance.now()-GH[0].t>700)GH=GH.filter(g=>performance.now()-g.t<700);if(SP&&performance.now()-SP.t0>900)SP=null;if(GL&&performance.now()-GL.t0>1800)GL=null;
+ if(dirty||TW||FX||GH.length||SP||GL||(!G.solved&&s.hl)){dirty=false;draw()}requestAnimationFrame(frame)}
+function draw(){
+ const cv=$('cv'),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const d=devicePixelRatio||1;
+ if(cv.width!==Math.round(W*d)){cv.width=W*d;cv.height=H*d}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);
+ const pr=$('probe'),C=n=>{pr.style.color='var('+n+')';return getComputedStyle(pr).color};
+ const now=performance.now(),R=10,X=v=>(v+R)/(2*R)*W,Y=v=>H-(v+R)/(2*R)*H,p=Dp(),F=feat(),s=st(),hl=G.solved?null:s.hl,glow=.25+.25*Math.sin(now/1000*2*Math.PI);lastD=p;
+ const at=FX?(now-FX.t0)/1000:0,fx=FX?FX.fx:null;
+ x.fillStyle=C('--paper');x.fillRect(0,0,W,H);
+ for(let i=-R;i<=R;i++){x.strokeStyle=i%5?C('--grid'):C('--grid2');x.lineWidth=1;x.beginPath();x.moveTo(X(i),0);x.lineTo(X(i),H);x.moveTo(0,Y(i));x.lineTo(W,Y(i));x.stroke()}
+ x.strokeStyle=C('--ink');x.lineWidth=1.6;x.beginPath();x.moveTo(X(0),0);x.lineTo(X(0),H);x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.stroke();
+ x.fillStyle=C('--muted');x.font='600 12px Nunito';x.textAlign='center';
+ for(let i=-R+2;i<R;i+=2)if(i){x.fillText(i,X(i),Y(0)+15);x.textAlign='right';x.fillText(i,X(0)-5,Y(i)+4);x.textAlign='center'}
+ x.font='italic 700 18px Times New Roman';x.fillStyle=C('--ink');x.fillText('x',W-10,Y(0)-8);x.fillText('y',X(0)+12,15);
+ const plot=(Fn,col,w,dash)=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.lineCap='round';x.beginPath();
+  for(let px=0;px<=W;px+=2){const xv=-R+2*R*px/W,yv=Math.max(-1e3,Math.min(1e3,Fn(xv)));px?x.lineTo(px,Y(yv)):x.moveTo(px,Y(yv))}x.stroke();x.setLineDash([])};
+ const LQ=[],AN=[];
+ const lab=(t,px,py,col,dx=10,dy=-10)=>LQ.push({t,px,py,col,dx,dy});
+ const pill=(t,px,py,col,left)=>LQ.push({t,px,py,col,dx:left?-10:10,dy:0,box:true});
+ const want=k=>{const fm={travel:'v',roll:'v',yslide:'y',xslide:'x',fold:'ax'};return (s.labels||mis().labels||[]).includes(k)||fm[fx]===k||s.hl===k};
+ const flush=()=>{x.font='800 15px Nunito';const placed=[];
+  const hit=(r)=>r.x<2||r.y<2||r.x+r.w>W-2||r.y+r.h>H-2||placed.some(q=>r.x<q.x+q.w+4&&r.x+r.w+4>q.x&&r.y<q.y+q.h+3&&r.y+r.h+3>q.y)||AN.some(([ax,ay])=>ax>r.x-9&&ax<r.x+r.w+9&&ay>r.y-9&&ay<r.y+r.h+9);
+  LQ.forEach(l=>{const w=x.measureText(l.t).width+14,h=24;
+   const pc=[l.dx>=0?l.dx+w/2:l.dx-w/2,l.dy-4];
+   const cands=[pc,[w/2+14,-18],[w/2+14,18],[-w/2-14,-18],[-w/2-14,18],[0,-30],[0,30],[w/2+14,-46],[-w/2-14,-46],[0,-56],[0,56],[w/2+14,46],[-w/2-14,46]];
+   let r=null;for(const[cx,cy]of cands){const t={x:l.px+cx-w/2,y:l.py+cy-h/2,w,h};if(!hit(t)){r=t;break}}
+   if(!r){r={x:Math.max(4,Math.min(W-w-4,l.px+pc[0]-w/2)),y:Math.max(4,Math.min(H-h-4,l.py+pc[1]-h/2)),w,h}}
+   placed.push(r);x.globalAlpha=.94;x.fillStyle=C('--paper');x.beginPath();x.roundRect(r.x,r.y,r.w,r.h,7);x.fill();x.globalAlpha=1;
+   if(l.box){x.strokeStyle=l.col;x.lineWidth=2;x.stroke()}
+   x.fillStyle=l.col;x.textAlign='center';x.fillText(l.t,r.x+r.w/2,r.y+17)})};
+ const fig=(px,py,an,mode,sc=1)=>{x.save();x.translate(px,py);x.rotate(an);x.scale(sc,sc);x.lineCap='round';x.lineJoin='round';
+  const fy=mode==='board'?-7:0,lim=[[[-7,fy],[0,fy-20],[7,fy]]],tor=[[0,fy-20],[0,fy-38]],arm=mode==='up'?[[-4,fy-55],[0,fy-36],[9,fy-56]]:[[-13,fy-33],[0,fy-36],[13,fy-30]];
+  const path=(pts)=>{x.beginPath();pts.forEach((q,n)=>n?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()};
+  [['#ffffff',10,'#ffffff',12],[null,5,null,8.5]].forEach(([hc,lw,fc,hr],pass)=>{
+   if(mode==='board'){x.fillStyle=pass?'#1f1f1f':'#ffffff';x.fillRect(-21-(pass?0:3),-7-(pass?0:3),42+(pass?0:6),6+(pass?0:6));
+    x.fillStyle=pass?'#ffd23f':'#ffffff';x.beginPath();x.arc(-13,1,pass?3.8:6,0,7);x.arc(13,1,pass?3.8:6,0,7);x.fill();if(pass){x.strokeStyle='#1f1f1f';x.lineWidth=1.5;x.stroke()}}
+   x.lineWidth=lw;x.strokeStyle=hc||'#2b2f3a';path(lim[0]);x.strokeStyle=hc||'#22a845';path(tor);path(arm);
+   x.fillStyle=fc||'#f2c18d';x.beginPath();x.arc(0,fy-47,hr,0,7);x.fill();
+   if(pass){x.strokeStyle='#2b2f3a';x.lineWidth=1.5;x.stroke();x.fillStyle='#ffd23f';x.beginPath();x.arc(0,fy-49,9,Math.PI,0);x.fill();x.strokeStyle='#2b2f3a';x.stroke()}});
+  x.restore()};
+ const rider=(px,py,sl)=>{fig(px,py,Math.max(-0.95,Math.min(0.95,Math.atan(-sl))),'board');AN.push([px,py-30])};
+ const dot=(px,py,col,r=7)=>{AN.push([px,py]);x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.lineWidth=2.5;x.strokeStyle=C('--paper');x.stroke()};
+ const ring=(px,py)=>{x.strokeStyle='#e67e00';x.globalAlpha=.55+glow;x.lineWidth=5;x.beginPath();x.arc(px,py,16+glow*20,0,7);x.stroke();x.globalAlpha=1};
+ const SC=s.scene;
+ if(SC==='pts'){LQ.length=0;AN.length=0;s.pts.forEach(([a,b])=>{dot(X(a),Y(b),C('--ink'),9);lab('('+f(a)+', '+f(b)+')',X(a),Y(b),C('--ink'))});flush();return}
+ if(SC==='ball'||SC==='ramp'){const A0=p.a,B0=p.b,C0=p.c,yf=v=>A0*v*v+B0*v+C0,h0=A0?-B0/(2*A0):0,k0=A0?C0-B0*B0/(4*A0):0;
+  x.fillStyle='rgba(120,140,90,.22)';x.fillRect(0,Y(-6),W,H-Y(-6));x.strokeStyle=C('--ink');x.lineWidth=2;x.beginPath();x.moveTo(0,Y(-6));x.lineTo(W,Y(-6));x.stroke();
+  if(SC==='ball'&&A0<0){const xs=h0-Math.sqrt((-2-k0)/A0),xe=h0+Math.sqrt((0-k0)/A0);
+   const gx=X(xs)-6,gy=Y(-6),hy=Y(-2);fig(gx,gy,0,'up',Math.min(1.6,(gy-hy)/58));
+   const U=W/20,rx=X(xe),ry=Y(0),bx=rx+0.95*U,px=rx+1.9*U;
+   x.fillStyle='#8a94a6';x.fillRect(px-5,Y(3.3),10,Y(-6)-Y(3.3));x.fillRect(bx,Y(2.2)-4,px-bx,8);
+   x.fillStyle='#ffffff';x.strokeStyle='#14213d';x.lineWidth=3;x.fillRect(bx-6,Y(3),12,Y(0.4)-Y(3));x.strokeRect(bx-6,Y(3),12,Y(0.4)-Y(3));
+   x.strokeStyle='#d2384a';x.lineWidth=2;x.strokeRect(bx-4,Y(1.5),8,Y(0.6)-Y(1.5));
+   x.strokeStyle='#e8eef5';x.lineWidth=1.5;x.beginPath();for(let i=0;i<=4;i++){const t=i/4,x1=rx-0.55*U+1.05*U*t,x2=rx-0.35*U+0.65*U*t;x.moveTo(x1,ry);x.lineTo(x2,ry+0.9*U)}x.moveTo(rx-0.47*U,ry+0.45*U);x.lineTo(rx+0.43*U,ry+0.45*U);x.moveTo(rx-0.35*U,ry+0.9*U);x.lineTo(rx+0.3*U,ry+0.9*U);x.stroke();
+   x.strokeStyle='#9aa3b2';x.lineWidth=1.5;x.beginPath();for(let i=0;i<=4;i++){const t=i/4,x1=rx-0.55*U+1.05*U*t,x2=rx-0.35*U+0.65*U*t;x.moveTo(x1,ry);x.lineTo(x2,ry+0.9*U)}x.stroke();
+   x.strokeStyle='#ef5a1a';x.lineWidth=4;x.beginPath();x.ellipse(rx-0.05*U,ry,0.55*U,0.14*U,0,0,7);x.stroke();x.beginPath();x.moveTo(rx+0.5*U,ry);x.lineTo(bx-6,ry);x.stroke();
+   const u=(now%2800)/2800,xb=xs+(xe-xs)*u;x.fillStyle='#ef7d22';for(let t=1;t<6;t++){const xt=xb-t*.35;if(xt<xs)break;x.globalAlpha=.25-.04*t;x.beginPath();x.arc(X(xt),Y(yf(xt)),9,0,7);x.fill()}x.globalAlpha=1;
+   x.beginPath();x.arc(X(xb),Y(yf(xb)),11,0,7);x.fill();x.strokeStyle='#7a3a00';x.lineWidth=1.5;x.stroke()}
+  if(SC==='ramp'){const auto=!(s.keys&&s.keys.includes('x'));x.fillStyle='rgba(120,130,150,.28)';x.beginPath();x.moveTo(X(-7),Y(-6));for(let v=-7;v<=7.001;v+=.1)x.lineTo(X(v),Y(yf(v)));x.lineTo(X(7),Y(-6));x.closePath();x.fill();
+   if(auto){const u=(now%3000)/3000,xb=6*Math.cos(2*Math.PI*u);fig(X(xb),Y(yf(xb)),Math.max(-0.95,Math.min(0.95,Math.atan(-(2*A0*xb+B0)))),'board')}}}
+ const tg=s.tg;if(tg)plot(v=>tg.a*v*v+tg.b*v+tg.c,C('--muted'),3.5,[10,8]);
+ if(s.trail){x.fillStyle=C('--curve');x.globalAlpha=.3;T.trail.forEach(([a,b])=>{x.beginPath();x.arc(X(a),Y(b),4,0,7);x.fill()});x.globalAlpha=1}
+ const A=p.a,B=p.b,Cc=p.c,h=A?-B/(2*A):0,k=A?Cc-B*B/(4*A):0;
+ if(s.cline){const ly=fx==='sweep'?10-(10-Cc)*ease(at/1.6):Cc;plot(()=>ly,C('--teal'),2.5,[6,6]);lab('y = '+f(ly),W-8,Y(ly),C('--teal'),-8,-8);if(fx==='sweep'&&at>1.8)FX=null}
+ if(A&&F.has('ax')&&!(s.hideAx&&!G.solved)){if(hl==='ax'){x.globalAlpha=glow+.2;x.fillStyle=C('--todo');x.fillRect(X(h)-10,0,20,H);x.globalAlpha=1}
+  x.strokeStyle=C('--axis');x.lineWidth=3.5;x.setLineDash([14,8]);x.beginPath();x.moveTo(X(h),0);x.lineTo(X(h),H);x.stroke();x.setLineDash([]);if(want('ax'))pill('axis of symmetry:  x = '+f(h),X(h),40,C('--axis'),h<0)}
+ if(s.pin&&G.pin){const q=G.pin;plot(v=>q.a*v*v+q.b*v+q.c,C('--ink'),4,[12,8])}
+ if(hl==='curve'){x.globalAlpha=glow+.15;plot(v=>A*v*v+B*v+Cc,C('--todo'),16);x.globalAlpha=1}
+ if(fx==='draw'){const q=Math.min(1,at/3),xr=-4+8*ease(q);
+  x.strokeStyle=C('--curve');x.lineWidth=4.5;x.lineCap='round';x.beginPath();for(let xv=-4;xv<=xr;xv+=.02){xv===-4?x.moveTo(X(xv),Y(xv*xv)):x.lineTo(X(xv),Y(xv*xv))}x.stroke();
+  for(let i=-3;i<=3;i++)if(i<=xr+1e-9){dot(X(i),Y(i*i),C('--gold'),6);lab('('+f(i)+', '+i*i+')',X(i),Y(i*i),'#b77700',i<0?-10:10,i===0?22:-6)}
+  if(q>=1&&at>3.6){FX=null;dirty=true}}
+ else{
+  if(GL){const u=(now-GL.t0)/1800;x.globalAlpha=.55*Math.sin(Math.PI*Math.min(1,u))*(.6+.4*Math.sin(now/90));plot(v=>A*v*v+B*v+Cc,C('--todo'),18);x.globalAlpha=1}
+  if(s.scene==='ball'&&A<0){const xs=h-Math.sqrt((-2-k)/A),xe=h+Math.sqrt((0-k)/A);x.globalAlpha=.35;plot(v=>A*v*v+B*v+Cc,C('--curve'),2.5,[6,6]);x.globalAlpha=1;
+   x.strokeStyle=C('--curve');x.lineWidth=4.5;x.lineCap='round';x.beginPath();for(let v=xs;v<=xe+1e-9;v+=.05){const yy=A*v*v+B*v+Cc;v===xs?x.moveTo(X(v),Y(yy)):x.lineTo(X(v),Y(yy))}x.stroke()}
+  else plot(v=>A*v*v+B*v+Cc,C('--curve'),4.5);
+  if(GH.length&&A&&F.has('v')&&GH[0].p.a){const o=GH[0].p,oh=-o.b/(2*o.a),ok=o.c-o.b*o.b/(4*o.a),x1=X(oh),y1=Y(ok),x2=X(h),y2=Y(k),dd=Math.hypot(x2-x1,y2-y1);
+   if(dd>14&&dd<W){const al=.8*(1-(now-GH[0].t)/700);if(al>0){x.globalAlpha=al;x.strokeStyle=C('--ink');x.fillStyle=C('--ink');x.lineWidth=3;x.setLineDash([5,4]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([]);
+    const an=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-12*Math.cos(an-.45),y2-12*Math.sin(an-.45));x.lineTo(x2-12*Math.cos(an+.45),y2-12*Math.sin(an+.45));x.fill();x.globalAlpha=1}}}}
+ const onC=v=>[X(v),Y(A*v*v+B*v+Cc)];
+ if(fx==='fold'&&A){const u=(at%5)/5,pp=u<.35?ease(u/.35):u<.5?1:u<.85?1-ease((u-.5)/.35):0;
+  x.globalAlpha=.85;x.strokeStyle=C('--axis');x.lineWidth=5;x.beginPath();let st0=true;
+  for(let xv=h;xv<=10;xv+=.05){const xx=h+(xv-h)*Math.cos(Math.PI*pp),yy=A*xv*xv+B*xv+Cc;if(Math.abs(yy)>40)break;st0?x.moveTo(X(xx),Y(yy)):x.lineTo(X(xx),Y(yy));st0=false}x.stroke();x.globalAlpha=1;
+  if(pp>.95)lab('The two halves match!',X(h)+14,Y(k)-40,C('--axis'),10,0)}
+ if(fx==='travel'&&A){const u=(at%4)/4,xv=-3+6*u,[px,py]=onC(xv);
+  x.strokeStyle=C('--gold');x.lineWidth=7;x.globalAlpha=.35;x.beginPath();for(let t=Math.max(-3,xv-1.2);t<=xv;t+=.05){const[qx,qy]=onC(t);t===Math.max(-3,xv-1.2)?x.moveTo(qx,qy):x.lineTo(qx,qy)}x.stroke();x.globalAlpha=1;
+  dot(px,py,C('--gold'),9);lab(xv<h?'y decreases…':'y increases…',px,py,'#b77700',xv<h?-14:14,-4);lab('turns at the vertex',X(h),Y(k),C('--curve'),-14,30)}
+ if(fx==='roll'&&A){const u=(at%4)/4,xv=h+3.2*Math.cos(2*Math.PI*u*2.2)*Math.exp(-4*u),[px,py]=onC(xv);
+  x.fillStyle=C('--gold');x.beginPath();x.arc(px,py-11,11,0,7);x.fill();x.strokeStyle=C('--ink');x.lineWidth=2;x.stroke();
+  lab(A>0?'minimum value of y':'maximum value of y',X(h),Y(k),C('--curve'),-14,A>0?30:-16)}
+ if(fx==='yslide'&&A){const u=(at%3.5)/3.5,xv=-4+4*ease(Math.min(1,u/.6)),[px,py]=onC(xv);
+  x.strokeStyle=C('--teal');x.globalAlpha=.25+glow;x.lineWidth=10;x.beginPath();x.moveTo(X(0),0);x.lineTo(X(0),H);x.stroke();x.globalAlpha=1;
+  dot(px,py,C('--teal'),9);if(u>.6){ring(X(0),Y(Cc));lab('cuts the y-axis here!',X(0),Y(Cc),C('--teal'),14,-16)}}
+ if(fx==='xslide'&&A){const u=(at%5)/5,xv=h-3.5+7*u,[px,py]=onC(xv);
+  x.strokeStyle=C('--gold');x.globalAlpha=.25+glow;x.lineWidth=10;x.beginPath();x.moveTo(0,Y(0));x.lineTo(W,Y(0));x.stroke();x.globalAlpha=1;
+  dot(px,py,C('--curve'),8);const D2=B*B-4*A*Cc;if(D2>=0){[(-B-Math.sqrt(D2))/(2*A),(-B+Math.sqrt(D2))/(2*A)].forEach(r=>{if(xv>=r-.05){ring(X(r),Y(0))}})}}
+ if(fx==='twins'&&A){const D2=B*B-4*A*Cc;if(D2>=0){const r1=(-B-Math.sqrt(D2))/(2*A),r2=(-B+Math.sqrt(D2))/(2*A),u=(at%4)/4,e=ease(Math.min(1,u/.55));
+  const m1=r1+(h-r1)*e,m2=r2+(h-r2)*e;x.strokeStyle=C('--axis');x.lineWidth=3;x.setLineDash([5,5]);x.beginPath();x.moveTo(X(r1),Y(0)-26);x.lineTo(X(r2),Y(0)-26);x.stroke();x.setLineDash([]);
+  dot(X(m1),Y(0)-26,C('--gold'),8);dot(X(m2),Y(0)-26,C('--gold'),8);
+  if(u>.55){ring(X(h),Y(0)-26);lab('halfway:  x = ('+f(r1)+' + '+f(r2)+') ÷ 2 = '+f(h),X(h),Y(0)-26,C('--axis'),-130,-34)}}}
+ if(fx==='mirror'){const q=ease(at/1.4),mx=2-4*q;x.strokeStyle=C('--gold');x.lineWidth=3;x.setLineDash([6,6]);x.beginPath();x.moveTo(X(2),Y(4));x.lineTo(X(mx),Y(4));x.stroke();x.setLineDash([]);
+  dot(X(mx),Y(4),C('--gold'),9);lab('same y-value!',X(0),Y(4),'#b77700',-50,-16);if(at>2.2){FX=null;dirty=true}}
+ if(s.mark&&G.solved&&!(fx==='mirror')){dot(X(s.mark[0]),Y(s.mark[1]),C('--gold'),8);lab('('+f(s.mark[0])+', '+f(s.mark[1])+')',X(s.mark[0]),Y(s.mark[1]),'#b77700',s.mark[0]<0?-12:12,4)}
+ if(s.cline&&G.solved&&A){dot(X(0),Y(Cc),C('--teal'));dot(X(-B/A),Y(Cc),C('--teal'));lab('('+f(-B/A)+', '+f(Cc)+')',X(-B/A),Y(Cc),C('--teal'),10,-12)}
+ if(F.has('y')&&fx!=='draw'){if(hl==='y')ring(X(0),Y(Cc));dot(X(0),Y(Cc),C('--teal'),7);if(want('y')&&!(F.has('v')&&A&&Math.abs(h)<1e-9))lab('y-intercept (0, '+f(Cc)+')',X(0),Y(Cc),C('--teal'),-10,22)}
+ if(F.has('x')&&A){const D=B*B-4*A*Cc;if(D>=-1e-9){const r=Math.sqrt(Math.max(0,D));[...new Set([(-B-r)/(2*A),(-B+r)/(2*A)].map(v=>Math.round(v*1e4)/1e4))].forEach(v=>{if(hl==='x')ring(X(v),Y(0));dot(X(v),Y(0),C('--xint'),7);if(want('x')&&!(Math.abs(v)<1e-9&&Math.abs(Cc)<1e-9))lab('x-intercept ('+f(v)+', 0)',X(v),Y(0),'#b77700',6,24)})}}
+ const arr=(x1,x2,yy,col)=>{if(Math.abs(x2-x1)<4)return;const d=Math.sign(x2-x1);x.strokeStyle=col;x.fillStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(x1,yy);x.lineTo(x2,yy);x.stroke();
+  [[x1,-d],[x2,d]].forEach(([px,dd])=>{x.beginPath();x.moveTo(px,yy);x.lineTo(px-dd*10,yy-6);x.lineTo(px-dd*10,yy+6);x.fill()})};
+ const cfrac=(nu,de,post,cx,cy,col)=>{x.font='800 16px Nunito';const fw=Math.max(x.measureText(nu).width,x.measureText(de).width)+8,wp=post?x.measureText(post).width+6:0,bw=fw+wp+16,bh=44;
+  let bx=Math.max(4,Math.min(W-bw-4,cx-bw/2)),by=cy-bh/2;x.fillStyle=C('--paper');x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.roundRect(bx,by,bw,bh,8);x.fill();x.stroke();
+  x.fillStyle=col;x.textAlign='center';x.fillText(nu,bx+8+fw/2,cy-5);x.fillText(de,bx+8+fw/2,cy+17);x.fillRect(bx+8,cy+0,fw,2);if(post){x.textAlign='left';x.fillText(post,bx+8+fw+6,cy+6)}
+  AN.push([bx,by],[bx+bw,by],[bx,by+bh],[bx+bw,by+bh],[bx+bw/2,by+bh/2])};
+ if(s.keys&&s.keys.includes('g')&&A){const gx=G.gx||0,D=B*B-4*A*Cc;x.strokeStyle=C('--ink');x.lineWidth=4;x.beginPath();x.moveTo(X(gx),0);x.lineTo(X(gx),H);x.stroke();
+  x.fillStyle=C('--ink');x.beginPath();x.arc(X(gx),Y(7.5),18,0,7);x.fill();x.fillStyle=C('--paper');x.font='800 20px Nunito';x.textAlign='center';x.fillText('⇆',X(gx),Y(7.5)+7);
+  if(!G.solved){x.font='800 15px Nunito';x.fillStyle=C('--ink');x.fillText('drag me',X(gx),Y(7.5)+38)}
+  if(D>=0){const r1=(-B-Math.sqrt(D))/(2*A),r2=(-B+Math.sqrt(D))/(2*A),yy=Y(0)-34;arr(X(gx),X(r1),yy,C('--xint'));arr(X(gx),X(r2),yy-28,C('--xint'));
+   lab(f(Math.abs(gx-r1))+' units',(X(gx)+X(r1))/2,yy,'#b06a00',0,-16);lab(f(Math.abs(gx-r2))+' units',(X(gx)+X(r2))/2,yy-28,'#b06a00',0,-16)}}
+ if((fx==='split'||s.split)&&A){const D=B*B-4*A*Cc;if(D>=0){const r1=(-B-Math.sqrt(D))/(2*A),r2=(-B+Math.sqrt(D))/(2*A),yy=Y(0)-40,dv=Math.sqrt(D)/(2*Math.abs(A));
+   arr(X(h),X(r1),yy,C('--xint'));arr(X(h),X(r2),yy,C('--xint'));if(dv>0.05)cfrac('√Δ','2a','= '+f(dv)+' each side',X(h),yy-38,'#b06a00')}
+  cfrac('−b','2a','= '+f(h),X(h),Y(0)+52,C('--axis'))}
+ if(mis().decomp&&A&&G.V){const V=G.V,tr=((('mi'.includes(s.k)||s.k==='cp')&&tryKeys(s).includes('x')))||(s.keys&&s.keys.includes('x'));
+  x.strokeStyle=C('--teal');x.lineWidth=2.5;x.setLineDash([8,6]);x.beginPath();x.moveTo(0,Y(V.k));x.lineTo(W,Y(V.k));x.stroke();x.setLineDash([]);lab('y = '+f(V.k),W-8,Y(V.k),C('--teal'),-8,-8);
+  if(tr&&SKX!=null){const sx=Math.abs((G.tx||0)-SKX)<.01?(G.tx||0):SKX,sq=V.a*(sx-V.h)*(sx-V.h),tt=(eq(V.a,1)?'':eq(V.a,-1)?'−':f(V.a))+(eq(V.h,0)?'x²':'(x '+(V.h>0?'− ':'+ ')+f(Math.abs(V.h))+')²');
+   if(Math.abs(V.k+sq)<=10&&Math.abs(sq)>.02){x.strokeStyle='#d47f00';x.lineWidth=7;x.lineCap='butt';x.beginPath();x.moveTo(X(sx),Y(V.k));x.lineTo(X(sx),Y(V.k+sq));x.stroke();x.lineCap='round'}
+   lab(tt+' = '+f(sq),X(sx),Y(V.k+sq/2),'#b06a00',sx<V.h?-16:16,6)}}
+ if(((('mi'.includes(s.k)||s.k==='cp')&&tryKeys(s).includes('x')))||(s.keys&&s.keys.includes('x'))){const tx=G.tx||0;if(SKX==null)SKX=tx;const dd=tx-SKX;if(Math.abs(dd)>.01)SKD=Math.sign(dd);SKX+=dd*.25;if(Math.abs(tx-SKX)>.003)dirty=true;else SKX=tx;
+  const sx=SKX,sy=A*sx*sx+B*sx+Cc,ty=A*tx*tx+B*tx+Cc;if(Math.abs(sy)<=10){x.strokeStyle=C('--ink');x.globalAlpha=.5;x.lineWidth=2;x.setLineDash([4,5]);x.beginPath();x.moveTo(X(sx),Y(0));x.lineTo(X(sx),Y(sy));x.lineTo(X(0),Y(sy));x.stroke();x.setLineDash([]);x.globalAlpha=1;
+  if(s.scene==='ball'||!A){dot(X(sx),Y(sy),C('--ink'),9)}else{rider(X(sx),Y(sy),2*A*sx+B);
+   const atV=Math.abs(tx-h)<.26&&Math.abs(dd)<.01;lab(atV?(mis().noMM?'★ The vertex!':(A<0?'★ Maximum point!':'★ Minimum point!')):((2*A*sx+B)*SKD>0?'↗ going up':'↘ going down'),X(sx),Y(sy)-58,atV?C('--curve'):C('--ink'),0,-10)}
+  pill('('+f(tx)+', '+f(ty)+')',X(sx),Y(sy)+(A>0?30:-30),C('--ink'),sx>5)}}
+ if(A&&F.has('v')&&fx!=='draw'&&!(s.hideV&&!G.solved)){if(hl==='v')ring(X(h),Y(k));dot(X(h),Y(k),C('--curve'),8);const onV=SKX!=null&&Math.abs((G.tx||0)-h)<.26&&tryKeys(s).includes('x')&&!s.scene;if(want('v')&&!onV)lab('vertex ('+f(h)+', '+f(k)+')',X(h),Y(k),C('--curve'),12,A>0?26:-14)}
+ if(SP){const u=(now-SP.t0)/900;for(let i=0;i<14;i++){const an=i/14*2*Math.PI,r=10+u*60;x.globalAlpha=Math.max(0,1-u);x.fillStyle=i%2?C('--todo'):C('--curve');x.beginPath();x.arc(SP.x+Math.cos(an)*r,SP.y+Math.sin(an)*r,5*(1-u)+2,0,7);x.fill()}x.globalAlpha=1}
+ if(s.scene==='tiles'){LQ.length=0;AN.length=0;x.fillStyle=C('--paper');x.fillRect(0,0,W,H);
+  const u=(now%8000)/8000,S=W*.36,T=W*.16,ox=W*.22,oy=H*.14,e=v=>v<0?0:v>1?1:v<.5?2*v*v:1-2*(1-v)*(1-v),m=e((u-.22)/.22);
+  const rect=(rx,ry,rw,rh,fill,lab,dash)=>{x.fillStyle=fill;x.fillRect(rx,ry,rw,rh);x.strokeStyle=C('--ink');x.lineWidth=2.5;x.setLineDash(dash||[]);x.strokeRect(rx,ry,rw,rh);x.setLineDash([]);if(lab){x.fillStyle=C('--ink');x.font='italic 700 26px Times New Roman';x.textAlign='center';x.fillText(lab,rx+rw/2,ry+rh/2+9)}};
+  rect(ox,oy,S,S,'rgba(10,91,214,.22)','x²');
+  rect(ox+S,oy,T,S,'rgba(19,156,143,.25)','3x');
+  const bx=ox+S+T+(0-(S+T))*m,by=oy+S*m,bw=T+(S-T)*m,bh=S+(T-S)*m;rect(bx,by,bw,bh,'rgba(19,156,143,.25)','3x');
+  if(u>.5){const al=.45+.35*Math.sin(now/180);x.globalAlpha=al;rect(ox+S,oy+S,T,T,'rgba(242,165,22,.55)','9',[8,6]);x.globalAlpha=1}
+  x.font='italic 700 22px Times New Roman';x.fillStyle=C('--ink');x.textAlign='center';x.fillText('x',ox+S/2,oy-10);x.fillText('3',ox+S+T/2,oy-10);if(m<.05)x.fillText('3',ox+S+T*1.5,oy-10);
+  x.textAlign='right';x.fillText('x',ox-10,oy+S/2+7);if(m>.95)x.fillText('3',ox-10,oy+S+T/2+7);
+  x.font='700 24px Nunito';x.textAlign='center';x.fillStyle=u<.5?C('--ink'):u<.75?'#b06a00':C('--axis');
+  x.fillText(u<.22?'x² + 6x':u<.5?'split 6x into 3x and 3x':u<.75?'a 3 × 3 corner is missing: add 9':'x² + 6x + 9 = (x + 3)²',W/2,oy+S+T+60);
+  if(u>.75){x.strokeStyle=C('--axis');x.lineWidth=3;x.strokeRect(ox-4,oy-4,S+T+8,S+T+8);x.font='italic 700 22px Times New Roman';x.fillStyle=C('--axis');x.fillText('x + 3',ox+(S+T)/2,oy+S+T+28)}}
+ flush();
+}
+new ResizeObserver(()=>{dirty=true}).observe($('cv'));
+{const cv=$('cv');let dr=false;const px2x=e=>{const r=cv.getBoundingClientRect();return -10+20*(e.clientX-r.left)/r.width};
+ const dk=()=>{const s=st();if(G.solved&&s.k==='s')return null;if(s.keys&&s.keys.includes('g'))return 'g';if(s.keys&&s.keys.includes('x'))return 'x';if('mic'.includes(s.k[0])&&s.k!=='l'&&tryKeys(s)[0]==='x')return 'x';return null};const can=()=>!!dk();
+ cv.addEventListener('pointerdown',e=>{if(!can())return;dr=true;cv.setPointerCapture(e.pointerId);setK(dk(),px2x(e))});
+ cv.addEventListener('pointermove',e=>{if(dr&&can())setK(dk(),px2x(e))});
+ ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{dr=false}));}requestAnimationFrame(frame);
+
+function enterStep(fresh){
+ const s=st();if(fresh){const set=s.set||(G.s===0?mis().set:null);if(set){TW={from:{...lastD},t0:performance.now()};G.P={...G.P,...set}}const sv=s.setV||(G.s===0?mis().setV:null);if(sv){TW={from:{...lastD},t0:performance.now()};G.V={...(G.V||{a:1,h:0,k:0}),...sv};G.P=fromV(G.V)}if(s.tx0!=null)G.tx=s.tx0;FX=s.fx?{fx:s.fx,t0:performance.now()}:null;GH=[];if(G.s===0)splash();G.wrong=0;G.hint=false;G.solved=false;picked=[];G.pin=null;
+  if(s.k==='p'){G.pred=null}if(s.keys&&s.keys.includes('g'))G.gx=0;if(s.trail&&s.k==='p')T={lo:G.P.b,hi:G.P.b,trail:[]}}
+ save();renderCard();refresh();if(fresh){const c=$('card');c.classList.remove('in','good','shake');void c.offsetWidth;c.classList.add('in')}}
+function splash(){const m=mis(),sp=$('splash');sp.innerHTML=`<small>${m.lv}</small><b>${m.t}</b>`;sp.classList.remove('go');void sp.offsetWidth;sp.classList.add('go')}
+
+function predNote(){const ps=mis().steps[G.s-1];if(!ps||ps.k!=='p'||G.pred===null)return'';
+ return `<div class="ex">你的預測：<b>${ps.o[G.pred]}</b>${G.solved?(G.pred===ps.ans?'<br>你估對了！+5':'<br>出乎意料！討論一下原因。'):''}</div>`}
+const slHTML=(fr,act,dis)=>fr.map(k=>`<div class="sl ${act?'act':''}" data-k="${k}"><span class="nm">${k==='g'?'x':k}</span><button data-d="-1" aria-label="decrease ${k}" ${dis?'disabled':''}>−</button><input type="range" min="${RNG[k][0]}" max="${RNG[k][1]}" step="${RNG[k][2]}" value="${val(k)}" aria-label="${k}" ${dis?'disabled':''}><button data-d="1" aria-label="increase ${k}" ${dis?'disabled':''}>+</button><span class="val">${f(val(k))}</span></div>`).join('');
+const bindSl=()=>$('card').querySelectorAll('.sl').forEach(r=>{const k=r.dataset.k;
+  r.querySelector('input').addEventListener('input',e=>setK(k,+e.target.value));
+  r.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setK(k,val(k)+(+b.dataset.d)*RNG[k][2])))});
+function renderCard(){renderCard0();addTBar()}
+function renderCard0(){
+ const m=mis(),s=st(),fr=free();$('tb').style.display=s.k==='b'?'block':'none';if(s.k==='b'){renderBuild();return}
+ let h=`<div class="lvl">${m.lv}</div><h2>${m.t}</h2><div class="dots">${m.steps.map((_,i)=>`<i class="${i<G.s?'d':i===G.s?'c':''}"></i>`).join('')}</div>`;
+ if(s.k==='cp'){h+=`<div class="cp"><h3>全班討論</h3>${s.ask.length>1?`<ol>${s.ask.map(a=>`<li>${a}</li>`).join('')}</ol>`:`<div class="cpq">${s.ask[0]}</div>`}${TEACHER?`<details class="tin"><summary><b>老師筆記（按此打開）</b></summary><b>Suggested answer</b><ol>${s.look.map(a=>`<li>${a}</li>`).join('')}</ol><b>Follow-up</b><ul>${s.probe.map(a=>`<li>${a}</li>`).join('')}</ul><b>Watch out:</b> ${s.watch}</details>`:''}</div>`+(s.noTry?'':`<div class="try cpt"><div class="lab">${s.pin?'用 a、h、k 在圖上砌出 Ben 的兩條 function：':s.try&&s.try.join()==='b,c'?'用 b、c 在圖上驗證你的答案：':'在圖上試試：'}</div>`+slHTML(tryKeys(s),false)+(s.pin?`<div class="pinrow"><button id="pinB">📌 保留這條圖像</button>${G.pin?'<button id="pinC">清除保留的圖像</button>':''}</div>${G.pin?`<div class="pinf">已保留：${G.pin.e}</div>`:''}`:'')+`</div>`)+`<div class="row"><button class="tbtn" id="unl">討論完畢，繼續 →</button></div>`;
+  $('card').innerHTML=h;bindSl();
+  $('pinB')?.addEventListener('click',()=>{G.pin={a:G.P.a,b:G.P.b,c:G.P.c,e:mis().vf?eqnV(G.V):eqn(G.P)};save();renderCard();dirty=true});$('pinC')?.addEventListener('click',()=>{G.pin=null;save();renderCard();dirty=true});
+  $('unl').addEventListener('click',()=>{G.solved=true;save();next()});return}
+ if(s.k==='l')h+=`<div class="word"><div class="nw">新詞語</div><h3>${s.w}</h3><div>${s.q}</div></div>`;
+ else h+=(s.k==='p'?'<span class="pre">預測</span>':'')+`<p class="q">${s.q}</p>`;
+ if(s.k==='s'){
+  h+=predNote();
+  h+=slHTML(fr,!G.solved,G.solved);
+  const fx=base().filter(k=>!fr.includes(k));if(fx.length)h+=`<div class="fix">${fx.map(k=>`<span>${k} = ${f(val(k))} （固定）</span>`).join('')}</div>`;
+  if(!G.solved&&s.live)h+=`<div class="live">${s.live()}</div>`}
+ const tryBox=()=>{const ks=tryKeys(s);return `<div class="try"><div class="lab">${s.tq||(ks[0]==='x'?'試試看：沿着圖像移動黑點':'先在圖上試試')}</div>${slHTML(ks,false,false)}${s.live?`<div class="live">${s.live()}</div>`:''}</div>`};
+ if((s.k==='m'||s.k==='i')&&!s.noTry)h+=tryBox();
+ if(s.k==='m'||s.k==='i')h+=`<div class="alab">你的答案</div>`;
+ if(s.k==='m'||s.k==='p')h+=`<div class="opts">${s.o.map((o,i)=>`<button data-i="${i}" class="${s.k==='p'?(G.pred===i?'pick':''):(G.solved&&i===s.ans?'yes':picked.includes(i)?'no':'')}" ${G.solved||picked.includes(i)?'disabled':''}>${o}</button>`).join('')}</div>`;
+ if(s.k==='i')h+=`<div class="inp"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="輸入數字" ${G.solved?'disabled':''}><button class="go" id="chk" ${G.solved?'disabled':''}>檢查</button></div>`;
+ h+=`<div class="fb ${G.solved&&!'lp'.includes(s.k)?'ok':''}" id="fb">${G.solved&&!'lp'.includes(s.k)?'✔ 答對了！':G.solved&&s.k==='p'?'已記錄，現在驗證一下！':''}</div>`;
+ if(G.solved&&s.ex)h+=`<div class="ex">${s.ex}</div>`;
+ if(G.hint&&s.h)h+=`<div class="hintTxt">提示：${s.h}</div>`;
+ h+=`<div class="row">${s.k==='l'&&!G.solved?'<button class="next" id="got">明白了 →</button>':G.solved?`<button class="next" id="nxt">下一步 →</button>`:(s.h&&!G.hint?'<button class="hint" id="hnt">提示（−3 分）</button>':'')}</div>`;
+ $('card').innerHTML=h;
+ bindSl();
+ $('card').querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;
+  if(s.k==='p'){G.pred=i;G.solved=true;save();renderCard();refresh();return}
+  if(i===s.ans)solve();else{picked.push(i);wrong()}}));
+ const chk=$('chk');if(chk){const go=()=>{const v=num($('ans').value);if(isNaN(v)){$('fb').textContent='請先輸入數字。';return}eq(v,s.ans)?solve():wrong()};chk.addEventListener('click',go);$('ans').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+ $('hnt')?.addEventListener('click',()=>{G.hint=true;save();renderCard()});
+ $('got')?.addEventListener('click',()=>{G.solved=true;if(FX&&FX.fx!=='draw')FX=null;save();renderCard();refresh()});
+ $('nxt')?.addEventListener('click',next);
+}
+const num=s=>{s=String(s).replace(/−/g,'-').replace(/\s/g,'');if(/^-?\d*\.?\d+\/-?\d*\.?\d+$/.test(s)){const[a,b]=s.split('/');return+a/+b}return s===''?NaN:+s};
+function wrong(){G.wrong++;save();renderCard();$('card').classList.remove('shake');void $('card').offsetWidth;$('card').classList.add('shake');$('fb').className='fb bad';$('fb').textContent='未完全正確。討論一下，再試一次。'}
+
+/* ---------- tile builder: completing the square ---------- */
+let B=null;
+const bKey=()=>G.m+':'+G.s;
+function bInit(){const s=st(),h=s.b/2;B={key:bKey(),b:s.b,c:s.c,h,pos:Array(s.b).fill('T'),fill:Array(h*h).fill(false),ph:0,neg:0,canc:0,msg:''};if(G.solved){B.pos=B.pos.map((_,i)=>i<h?'R':'D');B.fill.fill(true);B.neg=h*h;B.canc=Math.min(s.c,h*h);B.ph=5}}
+const bR=()=>B.pos.filter(v=>v==='R').length,bD=()=>B.pos.filter(v=>v==='D').length,bF=()=>B.fill.filter(Boolean).length;
+const sg=n=>n<0?' − '+(-n):' + '+n;
+function bGeo(){const L=$('tb').clientWidth||600,p=L/14,S=4.6*p,ox=1.2*p,oy=1.4*p;return{L,p,S,ox,oy}}
+function renderTiles(){const tb=$('tb');if(!B)return;const{p,S,ox,oy}=bGeo();let h='';
+ const box=(cls,x,y,w,hh,txt,ex='')=>`<div class="t ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px" ${ex}>${txt}</div>`;
+ if(B.pos.includes('T'))h+=`<div class="zone" style="left:${.6*p}px;top:${9.1*p}px;width:${8.6*p}px;height:${4.6*p}px">x-tiles：把它們拖到正方形旁</div>`;
+ h+=`<div class="zone" style="left:${9.6*p}px;top:${.5*p}px;width:${4.1*p}px;height:${8.2*p}px">數字 tiles</div>`;
+ h+=box('sq',ox,oy,S,S,'x²');
+ let r=0,d=0,t=0;
+ B.pos.forEach((v,i)=>{let x,y,w,hh;if(v==='R'){x=ox+S+r*p;y=oy;w=p;hh=S;r++}else if(v==='D'){x=ox;y=oy+S+d*p;w=S;hh=p;d++}else{x=1.1*p+t*1.3*p;y=9.6*p+.1*p;w=p;hh=S*.82;t++}
+  h+=box('xs',x,y,w,hh,'x',`data-i="${i}"${B.ph>0?' style="cursor:default"':''}`)});
+ // side labels
+ h+=`<div class="lb" style="left:${ox+S/2}px;top:${oy-.45*p}px">x</div><div class="lb" style="left:${ox-.45*p}px;top:${oy+S/2}px">x</div>`;
+ for(let j=0;j<r;j++)h+=`<div class="lb" style="left:${ox+S+(j+.5)*p}px;top:${oy-.45*p}px">1</div>`;
+ for(let j=0;j<d;j++)h+=`<div class="lb" style="left:${ox-.45*p}px;top:${oy+S+(j+.5)*p}px">1</div>`;
+ if(B.ph>=1){for(let j=0;j<B.h;j++)for(let i=0;i<B.h;i++){const k=j*B.h+i,x=ox+S+i*p,y=oy+S+j*p;h+=B.fill[k]?box('pos u',x,y,p,p,'+1'):box('gap',x,y,p,p,'',`data-c="${k}"`)}}
+ if(B.ph>=2&&bF()===B.h*B.h){const T=S+B.h*p;h+=`<div class="bsq" style="left:${ox-4}px;top:${oy-4}px;width:${T+8}px;height:${T+8}px"></div><div class="bigl" style="left:${ox+T/2}px;top:${oy+T+6}px">(x + ${B.h})²</div>`}
+ // number tiles: positives then negatives, 3 per row
+ const nx=9.8*p,ny=1.4*p,tw=.88*p,slot=k=>[nx+(k%2)*2.05*p,ny+Math.floor(k/2)*1.15*p];
+ for(let i=0;i<B.c;i++){const g=i<B.canc,[x,y]=slot(i);h+=box('pos u'+(g?' gone':(B.ph===3?' tap':'')),x,y,tw,tw,'+1')}
+ for(let i=0;i<B.neg;i++){const g=i<B.canc,[x,y]=slot(i);h+=box('neg u'+(g?' gone':(B.ph===3?' tap':'')),x+.95*p,y,tw,tw,'−1')}
+ tb.innerHTML=h;
+ tb.querySelectorAll('.xs').forEach(el=>el.addEventListener('pointerdown',bDrag));
+ tb.querySelectorAll('.gap').forEach(el=>el.addEventListener('click',()=>{B.fill[+el.dataset.c]=true;bAfter()}));
+ tb.querySelectorAll('.tap').forEach(el=>el.addEventListener('click',()=>{if(B.ph!==3)return;B.canc++;bAfter()}));
+}
+function bDrag(e){if(B.ph>0||G.solved)return;const el=e.currentTarget,i=+el.dataset.i,tb=$('tb'),r=tb.getBoundingClientRect(),{p,S,ox,oy}=bGeo();
+ el.setPointerCapture(e.pointerId);el.classList.add('drag');const w0=el.offsetWidth,h0=el.offsetHeight,dx=e.clientX-r.left-el.offsetLeft,dy=e.clientY-r.top-el.offsetTop;
+ const mv=ev=>{el.style.left=(ev.clientX-r.left-dx)+'px';el.style.top=(ev.clientY-r.top-dy)+'px'};
+ const up=ev=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
+  const cx=ev.clientX-r.left,cy=ev.clientY-r.top;let to='T';
+  if(cx>ox+S*.6&&cx<9.4*p&&cy<oy+S+.2*p&&cy>oy-p)to='R';else if(cy>oy+S*.6&&cy<9.1*p&&cx<ox+S+.5*p&&cx>0)to='D';
+  B.pos[i]=to;bAfter()};
+ el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+function bAfter(){if(B.ph===0&&!B.pos.includes('T')){if(bR()===bD()){B.ph=1;B.msg=''}else{B.msg=`Width x + ${bR()}, height x + ${bD()}: not a square yet.<br>移動一下 tiles。`}}else if(B.ph===0)B.msg='';
+ if(B.ph===1&&bF()===B.h*B.h)B.ph=2;
+ if(B.ph===3&&B.canc>=Math.min(B.c,B.neg))B.ph=4;
+ renderTiles();renderBuild(true)}
+function bInput(){const v=num($('ans').value);if(isNaN(v)){$('fb').textContent='請先輸入數字。';return}
+ if(B.ph===2){if(eq(v,B.h*B.h)){B.neg=v;B.ph=3;if(Math.min(B.c,B.neg)===0)B.ph=4;renderTiles();renderBuild(true)}else wrong()}
+ else if(B.ph===4){if(eq(v,B.c-B.h*B.h)){B.ph=5;G.B5=true;solve();renderTiles()}else wrong()}}
+function renderBuild(soft){const m=mis(),s=st();if(!B||B.key!==bKey())bInit();const H=B.h,E=`x² + ${B.b}x + ${B.c}`,left=B.c-H*H;
+ let h=`<div class="lvl">${m.lv}</div><h2>${m.t}</h2><div class="dots">${m.steps.map((_,i)=>`<i class="${i<G.s?'d':i===G.s?'c':''}"></i>`).join('')}</div><p class="q">${s.q}</p>`;
+ const wk=[`y = ${E}`];
+ if(B.ph>=1)wk.push(`&nbsp;&nbsp;= x² + ${H}x + ${H}x + ${B.c}`);
+ if(B.ph>=3)wk.push(`&nbsp;&nbsp;= (x² + ${B.b}x + ${H*H}) − ${H*H} + ${B.c}`);
+ if(B.ph>=5)wk.push(`&nbsp;&nbsp;= <b style="color:var(--curve)">(x + ${H})²${sg(left)}</b>`);
+ h+=`<div class="wk"><div class="k">步驟</div>${wk.join('<br>')}</div>`;
+ const step=n=>`<b>第 ${n} 步（共 4 步）</b><br>`;
+ if(B.ph===0)h+=`<div class="ph">${step(1)}把 ${B.b} 塊 x-tile 拖到 x² tile 的<b>右邊</b>和<b>下面</b>。<br>盡量砌成一個 <b>square</b>。</div><div class="st2">Width: x + ${bR()} &nbsp; Height: x + ${bD()}${B.msg?`<br><span class="bad">${B.msg}</span>`:''}</div>`;
+ if(B.ph===1)h+=`<div class="ph">${step(2)}${B.b}x = ${H}x + ${H}x. A corner is missing!<br>按空格，用 +1 tiles 填滿缺角。</div><div class="st2">已加入 +1 tiles：${bF()}</div>`;
+ if(B.ph===2)h+=`<div class="ph">${step(3)}Now it is a perfect square: x² + ${B.b}x + ${H*H} = (x + ${H})².<br>But we <b>added ${H*H}</b>, so y has changed! How many <b>−1 tiles</b> must we add to keep y the same?</div>`;
+ if(B.ph===3)h+=`<div class="ph">${step(4)}+1 and −1 make <b>0</b>.<br>按一下數字 tile，抵消一對 +1 和 −1。</div><div class="st2">已抵消：${B.canc} 對</div>`;
+ if(B.ph===4)h+=`<div class="ph"><b>最後一步</b><br>看看剩下的數字 tiles。<br>y = (x + ${H})² + <b>?</b> &nbsp;（輸入數字，可以是負數）</div>`;
+ if(B.ph===2||B.ph===4)h+=`<div class="inp"><input id="ans" inputmode="text" autocomplete="off" placeholder="輸入數字"><button class="go" id="chk">檢查</button></div>`;
+ h+=`<div class="fb ${G.solved?'ok':''}" id="fb">${G.solved?'✔ 成功砌出 perfect square！':''}</div>`;
+ if(G.solved)h+=`<div class="ex">${E} = (x + ${H})²${sg(left)}<br>So the vertex is <b>(${f(-H)}, ${f(left)})</b>.</div>`;
+ h+=`<div class="row">${G.solved?'<button class="next" id="nxt">下一步 →</button>':''}</div>`;
+ $('card').innerHTML=h;
+ const chk=$('chk');if(chk){chk.addEventListener('click',bInput);$('ans').addEventListener('keydown',e=>{if(e.key==='Enter')bInput()});if(soft)$('ans').focus({preventScroll:true})}
+ $('nxt')?.addEventListener('click',next);
+ if(!soft)renderTiles();addTBar()}
+new ResizeObserver(()=>{if(B&&$('tb').style.display==='block')renderTiles()}).observe($('tb'));
+
+function addTBar(){if(!TEACHER)return;const c=$('card');c.querySelector('.tbar')?.remove();const s=st(),canAns=!G.solved&&'mib'.includes(s.k);
+ c.insertAdjacentHTML('beforeend',`<div class="tbar"><span class="tl">老師</span><button id="tBack">◀ 上一步</button>${canAns?'<button id="tAns">顯示答案</button>':''}<button id="tNext">下一步 ▶</button></div>`);
+ $('tBack').onclick=()=>{if(G.done)return;if(G.s>0)G.s--;else if(G.m>0){G.m--;G.s=mis().steps.length-1}else return;enterStep(true)};
+ $('tNext').onclick=()=>{G.solved=true;next()};
+ if($('tAns'))$('tAns').onclick=()=>{if(s.k==='b'){if(!B||B.key!==bKey())bInit();B.pos=B.pos.map((_,i)=>i<B.h?'R':'D');B.fill.fill(true);B.neg=B.h*B.h;B.canc=Math.min(B.c,B.neg);B.ph=5}
+  G.solved=true;save();renderCard();refresh()}}
+function solve(){const pts=st().pts||10;let g=Math.max(Math.ceil(pts*.4),pts-3*G.wrong-(G.hint?3:0));
+ const ps=mis().steps[G.s-1];if(st().k==='s'&&ps&&ps.k==='p'&&G.pred===ps.ans)g+=5;
+ G.score+=g;G.solved=true;if(st().fxs)FX={fx:st().fxs,t0:performance.now()};
+ {const cv=$('cv'),W=cv.clientWidth,H=cv.clientHeight,p=G.P;let hx=0,ky=0;if(p.a){hx=-p.b/(2*p.a);ky=p.c-p.b*p.b/(4*p.a)}if(st().k==='s'&&Math.abs(ky)<10)SP={t0:performance.now(),x:(hx+10)/20*W,y:H-(ky+10)/20*H}}
+ if(st().pts>=30)GL={t0:performance.now()};
+ popScore(g);save();renderCard();refresh();$('card').classList.remove('good');void $('card').offsetWidth;$('card').classList.add('good')}
+function popScore(g){if(!g)return;const sc=$('score'),r=sc.getBoundingClientRect(),e=document.createElement('div');e.className='plus';e.textContent='+'+g;e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.bottom+4)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1300);
+ sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump')}
+function autoCheck(){const s=st();if(G.done||G.solved||s.k!=='s')return;if(s.ok(P()))solve()}
+function next(){if(G.s+1<mis().steps.length){G.s++;enterStep(true);return}
+ const done=G.m;G.m++;G.s=0;
+ if(G.m>=M.length){G.done=true;G.m=M.length-1;G.s=mis().steps.length-1;G.end=Date.now();save();refresh();confetti();return openExplorer(true)}
+ save();refresh();
+ if(done===0)show(`<h2>熱身完成！</h2><p style="font-size:20px;margin:18px 0">接下來有 3 個站，最後是 Quadratic Explorer。<br>每完成一站可得一個<b>密碼字母</b>。</p><button class="go" id="cont">前往第 1 站 →</button>`);
+ else{const L=LET[done-1];confetti();show(`<div class="lvl">${M[done].lv}完成</div><h2>密碼字母</h2><div class="big">${L}</div><p style="font-size:20px">你得到字母 <b>${L}</b>！</p><button class="go" id="cont">${G.m===M.length-1?'最後部分 →':'下一站 →'}</button>`)}
+ $('cont').addEventListener('click',()=>{hide();enterStep(true)})}
+
+const confetti=()=>{const c=document.createElement('div');c.className='cf';const col=['#e4572e','#ffd23f','#139c8f','#6a3fd0','#1d9a5b'];c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()*.8}s"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),3800)};
+function openExplorer(first){hide();$('exw')?.remove();const w=document.createElement('div');w.id='exw';w.className='exw';
+ w.innerHTML=`<div class="exh"><div><div class="lvl" style="color:var(--todo)">最後部分</div><b>Quadratic Explorer</b> <span>· 自由探索 quadratic function 的圖像</span></div><button class="go" id="exf">${first?'完成 →':'關閉'}</button></div><iframe src="explorer.html" title="Quadratic Explorer"></iframe>`;
+ document.body.appendChild(w);w.querySelector('#exf').addEventListener('click',()=>{w.remove();showEnd()})}
+const show=h=>{$('ovBox').innerHTML=h;$('ov').classList.add('show')},hide=()=>$('ov').classList.remove('show');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function askPin(after){let v='';
+ const paint=()=>{$('pd').textContent=v.replace(/./g,'●')||' '};
+ show(`<div class="lvl">只限老師</div><h2>輸入 PIN</h2><div class="pin" id="pd"> </div><div class="pad">${[1,2,3,4,5,6,7,8,9,'C',0,'✕'].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div><div id="pmsg" style="color:var(--bad);font-weight:800;min-height:1.5em"></div>`);
+ $('ovBox').querySelectorAll('.pad button').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.n;
+  if(n==='✕'){hide();return}if(n==='C'){v='';paint();return}v+=n;paint();
+  if(v.length===4){if(v===PIN)after();else{v='';paint();$('pmsg').textContent='PIN 錯誤'}}}))}
+let TS={n:6,cp:0,used:[],picked:null};try{Object.assign(TS,JSON.parse(localStorage.getItem('pqT'))||{})}catch(e){}if(TS.cp>4)TS.cp=0;
+const tsave=()=>{try{localStorage.setItem('pqT',JSON.stringify(TS))}catch(e){}};
+function showTeacher(){hide();$('tvw')?.remove();
+ const tv=document.createElement('div');tv.className='tv';tv.id='tvw';document.body.appendChild(tv);
+ const cps=M.map(m=>({m,c:m.steps.find(x=>x.k==='cp')})).filter(o=>o.c);if(TS.cp>=cps.length)TS.cp=0;
+ const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+ const paint=()=>{const {m,c}=cps[TS.cp];
+  tv.innerHTML=`<div class="tvin"><div class="tvh"><h2>全班討論</h2><div class="tvtabs">${cps.map((o,i)=>`<button data-cp="${i}" class="${i===TS.cp?'on':''}">${o.m.lv}</button>`).join('')}</div><button class="go" id="tvx">返回遊戲</button></div>
+  <div class="tvmain"><section class="tvq"><div class="lvl">${m.lv} · ${m.t}</div><ol>${li(c.ask)}</ol>
+</section>
+  <section class="tvp2"><div class="slot" id="slot">${TS.picked?'第 '+TS.picked+' 組':'?'}</div><button class="next" id="pick" style="width:100%">抽一組</button>
+   <div class="gs">${Array.from({length:TS.n},(_,i)=>i+1).map(g=>`<div class="gc ${TS.used.includes(g)?'used':''} ${TS.picked===g?'hot':''}"><b>第 ${g} 組</b><span>${TS.used.includes(g)?'已抽':''}</span></div>`).join('')}</div>
+   <div class="tset"><span>組數：</span><button id="gm">−</button><b>${TS.n}</b><button id="gp">+</button><button id="rsu">重設</button></div></section></div>
+  <details class="tvn"><summary>老師筆記（隱藏，按此打開，切勿投影）</summary><h4>Suggested answer</h4><ul>${li(c.look)}</ul><h4>追問</h4><ul>${li(c.probe)}</ul><h4>留意</h4><p>${c.watch}</p><p class="tvp">PIN: <b>${PIN}</b></p></details></div>`;
+  tv.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',()=>{TS.cp=+b.dataset.cp;TS.picked=null;tsave();paint()}));
+  tv.querySelector('#gm').addEventListener('click',()=>{TS.n=Math.max(2,TS.n-1);tsave();paint()});
+  tv.querySelector('#gp').addEventListener('click',()=>{TS.n=Math.min(8,TS.n+1);tsave();paint()});
+  tv.querySelector('#rsu').addEventListener('click',()=>{TS.used=[];TS.picked=null;tsave();paint()});
+  tv.querySelector('#pick').addEventListener('click',spin);
+  tv.querySelector('#tvx').addEventListener('click',()=>{tv.remove();if(location.hash==='#teacher')history.replaceState(null,'',location.pathname+location.search);if(!G.start)showStart()})};
+ const spin=()=>{let pool=Array.from({length:TS.n},(_,i)=>i+1).filter(g=>!TS.used.includes(g));if(!pool.length){TS.used=[];pool=Array.from({length:TS.n},(_,i)=>i+1)}
+  const win=pool[Math.floor(Math.random()*pool.length)],sl=tv.querySelector('#slot'),btn=tv.querySelector('#pick');btn.disabled=true;sl.classList.add('spin');
+  let t=0,d=50;const tick=()=>{sl.textContent='第 '+(1+Math.floor(Math.random()*TS.n))+' 組';t+=d;d*=1.12;if(t<2200)setTimeout(tick,d);else{sl.classList.remove('spin');TS.picked=win;TS.used.push(win);tsave();paint();confetti()}};tick()};
+ paint()}
+if(TEACHER)$('tpill').hidden=false;
+function showStart(){let saved=null;try{saved=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
+ show(`<h2>Parabola <span style="color:var(--curve)">Quest</span></h2><p style="font-size:20px;margin:10px 0 0">找出 parabola 的 <b>vertex</b></p>${TEACHER?'<p style="font-weight:800;color:var(--curve)">老師版：按「下一步 ▶」可直接跳到下一步，毋須作答。</p>':''}
+ <div class="how"><div><i>1</i><span class="y">到你了 · 設定 a = −2</span>看<u>黃色橫條</u>，它會告訴你要做甚麼。</div>
+ <div><i>2</i><span class="g">完成 · 做得好！ 下一步 →</span>綠色橫條？按<u>下一步</u>。</div>
+ <div><i>3</i><span class="v">停 · 全班討論！</span>紫色橫條？等<u>全班</u>一起討論，每組都可能被抽中！</div></div>
+ <p style="margin:0 0 6px;font-weight:800">你的組號：</p><div class="gnum">${[1,2,3,4,5,6,7,8].map(n=>`<button data-g="${n}" class="${saved&&saved.num===n?'on':''}">${n}</button>`).join('')}</div>
+ <input id="gn" maxlength="24" placeholder="組名（可不填）" value="${saved&&saved.group&&!/^第 \d 組$/.test(saved.group)?esc(saved.group):''}"><div id="gmsg" style="color:var(--bad);font-weight:800;min-height:1.4em"></div><button class="go" id="st">開始</button>
+ <p style="margin:12px 0 0;font-size:16px">每到一個討論點，把 iPad 交給另一位組員。</p>
+ ${saved&&saved.start&&!saved.done?`<div class="mnu"><button id="rs">繼續上次的進度</button></div>`:''}`);
+ let gnum=saved&&saved.num||0;$('ovBox').querySelectorAll('.gnum button').forEach(b=>b.addEventListener('click',()=>{gnum=+b.dataset.g;$('ovBox').querySelectorAll('.gnum button').forEach(x=>x.classList.toggle('on',x===b))}));
+ $('st').addEventListener('click',()=>{if(!gnum){$('gmsg').textContent='請先選擇組號。';return}const nm=$('gn').value.trim();G={num:gnum,group:'第 '+gnum+' 組'+(nm?' · '+nm:''),m:0,s:0,score:0,start:Date.now(),done:false,wrong:0,hint:false,solved:false,pred:null,P:{a:1,b:0,c:0}};hide();enterStep(true)});
+ $('rs')?.addEventListener('click',()=>{G=saved;T={lo:G.P.b,hi:G.P.b,trail:[]};hide();enterStep(false)})}
+function showEnd(){const t=Math.round(((G.end||Date.now())-G.start)/1000);
+ show(`<div class="lvl">${esc(G.group)}</div><h2>你們破解了密碼！</h2><div class="wordx">${LET.join('')}</div>
+ <p style="font-size:22px"><b>${G.score}</b> 分 · ${Math.floor(t/60)} 分 ${t%60} 秒</p>
+ <ol class="keys"><li>The <b>vertex</b> is the point where a parabola turns.</li><li><b>a</b> &gt; 0: minimum point, minimum value.<br><b>a</b> &lt; 0: maximum point, maximum value.</li><li>The vertex of y = a(x − h)² + k is <b>(h, k)</b>.</li><li>Completing the square: x² + 6x + 5 = (x + 3)² − 4, so the vertex is (−3, −4).</li></ol>
+ <div class="mnu"><button id="oex">打開 Quadratic Explorer</button></div><button class="go" id="bk" style="margin-top:12px">返回圖像</button>`);$('bk').addEventListener('click',hide);$('oex').addEventListener('click',()=>openExplorer(false))}
+$('menuBtn').addEventListener('click',()=>askPin(()=>{show(`<h2>老師選單</h2><div class="mnu"><button id="tv">全班討論畫面（投影用）</button><button id="skp">跳過這一步</button><button id="fin">顯示完結畫面</button><button id="rst">開始新遊戲</button><button id="cl">關閉</button></div>`);
+ $('tv').addEventListener('click',showTeacher);
+ $('skp').addEventListener('click',()=>{hide();if(!G.done){G.solved=true;next()}});
+ $('fin').addEventListener('click',()=>G.done?showEnd():hide());
+ $('rst').addEventListener('click',()=>{try{localStorage.removeItem(SKEY)}catch(e){}showStart()});
+ $('cl').addEventListener('click',hide)}));
+setInterval(()=>{if(!G.start)return;const left=1800-Math.floor(((G.done&&G.end?G.end:Date.now())-G.start)/1000),a=Math.abs(left);
+ $('timer').textContent=(left<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');$('timer').classList.toggle('late',left<0)},1000);
+renderCard();refresh();
+if(location.hash==='#teacher')askPin(showTeacher);else showStart();
+window.addEventListener('hashchange',()=>{if(location.hash==='#teacher')askPin(showTeacher)});
+}
+</script>
+</body>
+</html>
